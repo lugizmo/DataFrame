@@ -7,6 +7,8 @@
 #ifndef LUGIZMO_DATAFRAME_ALGORITHMS_H
 #define LUGIZMO_DATAFRAME_ALGORITHMS_H
 
+#include "algorithm/Fill.h"    // IWYU pragma: export
+#include "algorithm/Filter.h"  // IWYU pragma: export
 #include "algorithm/ForEach.h" // IWYU pragma: export
 
 #endif // LUGIZMO_DATAFRAME_ALGORITHMS_H

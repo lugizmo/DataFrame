@@ -13,6 +13,8 @@ set(LUGIZMO_DF_HEADERS
         include/lugizmo/dataframe/Storage.h
         include/lugizmo/dataframe/Views.h
         include/lugizmo/dataframe/core/DataFrame.h
+        include/lugizmo/dataframe/algorithm/Fill.h
+        include/lugizmo/dataframe/algorithm/Filter.h
         include/lugizmo/dataframe/algorithm/ForEach.h
         include/lugizmo/dataframe/index/IndexBase.h
         include/lugizmo/dataframe/index/IndexRange.h

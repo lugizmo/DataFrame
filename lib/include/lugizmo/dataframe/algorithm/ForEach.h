@@ -17,6 +17,10 @@ namespace lgz {
     template<typename T, typename F, typename R, typename L>
     struct DataFrame;
 
+} // namespace lgz
+
+namespace lgz::act {
+
     /**
      * @brief  Applies `function` to each projected element in range order.
      * @return Standard `std::ranges::for_each` result containing the final iterator and the moved function object.
@@ -49,6 +53,6 @@ namespace lgz {
         return ForEach(dataframe.Values(), std::move(function), std::move(projection));
     }
 
-} // namespace lgz
+} // namespace lgz::act
 
 #endif // LUGIZMO_DATAFRAME_ALGORITHM_FOR_EACH_H

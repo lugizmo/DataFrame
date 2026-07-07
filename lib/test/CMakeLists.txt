@@ -21,6 +21,8 @@ if(LUGIZMO_DF_BUILD_TESTING)
             view/ViewIndexedTest.cpp
             view/RangeCompositionTest.cpp
 
+            algorithm/FillTest.cpp
+            algorithm/FilterTest.cpp
             algorithm/ForEachTest.cpp
 
             core/DataFrameConstructTest.cpp

@@ -22,6 +22,7 @@
 #include "lugizmo/dataframe/DataFrame.h"
 
 using namespace lgz;
+using namespace lgz::act;
 
 namespace {
 
@@ -42,9 +43,9 @@ namespace {
 
 /**
  * @brief ForEach traverses mutable and const DataFrames in physical storage order.
- * @see   lgz::ForEach
+ * @see   lgz::act::ForEach
  */
-TEST(ForEach, DataFrame)
+TEST(AlgoAct, ForEachDataFrame)
 {
     constexpr auto record = std::array{1, 2, 3, 4, 5};
     auto dataframe        = BuildFrame(record);
@@ -68,9 +69,9 @@ TEST(ForEach, DataFrame)
 
 /**
  * @brief ForEach applies uniformly to ordinary ranges, DataFrame views, and slices.
- * @see   lgz::ForEach
+ * @see   lgz::act::ForEach
  */
-TEST(ForEach, Range)
+TEST(AlgoAct, ForEachRange)
 {
     auto values = std::array{1, 2, 3};
     ForEach(values, [](int& value) { ++value; });
