@@ -26,8 +26,14 @@ option(BUILD_TESTING                   "Build tests."                           
 option(BUILD_BENCHMARKS                "Build benchmarks."                                    OFF)
 option(LUGIZMO_DF_BUILD_TESTING        "Build Lugizmo DF tests."                              ${BUILD_TESTING})
 option(LUGIZMO_DF_BUILD_BENCHMARKS     "Build Lugizmo DF benchmarks."                         ${BUILD_BENCHMARKS})
+option(LUGIZMO_DF_BENCHMARK_UCI_HOUSEHOLD_POWER
+       "Download the UCI household-power dataset and build its real-data benchmark."
+       OFF)
 option(LUGIZMO_DF_DOWNLOAD_GTEST       "Download GTest regardless of local installation."     OFF)
 option(LUGIZMO_DF_DOWNLOAD_BENCHMARK   "Download Benchmark regardless of local installation." OFF)
+
+set(LUGIZMO_DF_UCI_HOUSEHOLD_POWER_FILE "" CACHE FILEPATH
+    "Existing household_power_consumption.txt; avoids downloading the UCI archive.")
 
 # assertion options
 option(LUGIZMO_DF_ENABLE_ASSERT        "Enable default runtime assertions in LUGIZMO_ASSERT." ${LUGIZMO_DF_DEB_OR_RELDEB})
