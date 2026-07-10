@@ -730,7 +730,7 @@ namespace lgz {
 
         /**
          * @attention It's a view so can be invalidated when adding/removing fields/records.
-         * @return    A view into the current records (indices) stored in the dataframe.
+         * @return    A flat span over all values in physical storage order.
          */
         [[nodiscard]] auto Values(this auto& self) noexcept -> std::span<Value<decltype(self)>> { return std::span(self.data, self.recsData.size()); }
 

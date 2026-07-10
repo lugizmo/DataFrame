@@ -197,6 +197,83 @@ TODO this needs an update see DataFrame.h for available types
 | many / generic indexed view | `IndexedValueView`        | Iterator over a sequence of values including the index (zip view).                        |
 | raw 2D                      | `std::mdspan<Value, ...>` | View over underlying data blob.                                                           |
 
+## Algorithms
+
+Algorithms live in two namespaces:
+
+- `lgz::view` contains lazy, non-mutating range adaptors. Calling them does not execute work immediately. They build a
+  range that is evaluated when it is iterated.
+- `lgz::act` contains eager actions and terminal operations. Calling them performs work immediately, mutates data when
+  the operation is mutating, or returns a final result such as `bool` or `std::optional<T>`.
+
+This distinction is intentional: importing only `lgz::view` should not expose operations that unexpectedly mutate or
+execute a full traversal.
+
+### Lazy view algorithms
+
+| Algorithm          | Description                                                                                  |
+|--------------------|----------------------------------------------------------------------------------------------|
+| `view::Filter`     | Lazily exposes only elements that satisfy a predicate.                                       |
+| `view::Fill`       | Lazily yields a stored replacement value for every input element without changing the source. |
+| `view::Field`      | Pipe selector for `DataFrame::ViewField(...)`.                                               |
+| `view::Record`     | Pipe selector for `DataFrame::ViewRecord(...)`.                                              |
+| `view::FieldIndexed`  | Pipe selector for `DataFrame::ViewFieldIndexed(...)`.                                    |
+| `view::RecordIndexed` | Pipe selector for `DataFrame::ViewRecordIndexed(...)`.                                   |
+
+Example:
+
+```c++
+using namespace lgz;
+
+auto positives = df.ViewField(0) | view::Filter([](int value) { return value > 0; });
+auto zeros     = df.ViewRecord(0) | view::Fill(0);
+
+auto field = df | view::Field(0);
+```
+
+### Eager action algorithms
+
+`lgz::act` algorithms are DataFrame actions. They are intentionally constrained to Lugizmo value ranges
+(`DFView`, `DFSpan`, `DFViewIndexed`, `DFSlice`) and the flat `std::span` returned by `DataFrame::Values()`;
+they are not general replacements for `std::ranges` algorithms on arbitrary containers.
+
+Chain-preserving actions mutate or visit the selected range and return a range/result object that can still be used for
+continued composition.
+
+| Algorithm      | Description                                                                                 |
+|----------------|---------------------------------------------------------------------------------------------|
+| `act::Fill`    | Assigns a value to each mutable element and returns a safe range for continued composition. |
+| `act::ForEach` | Applies a function to each element in range order.                                          |
+
+Terminal actions consume the selected range and return a final result.
+
+| Algorithm       | Description                                                                           |
+|-----------------|---------------------------------------------------------------------------------------|
+| `act::AllOf`    | Returns whether all elements satisfy a predicate.                                     |
+| `act::AnyOf`    | Returns whether any element satisfies a predicate.                                    |
+| `act::NoneOf`   | Returns whether no element satisfies a predicate.                                     |
+| `act::IsSorted` | Returns whether the selected range is sorted.                                         |
+| `act::Min`      | Returns the minimum value as `std::optional<T>`. Empty ranges return `std::nullopt`.  |
+| `act::Max`      | Returns the maximum value as `std::optional<T>`. Empty ranges return `std::nullopt`.  |
+| `act::MinMax`   | Returns minimum and maximum values as an optional `std::ranges::min_max_result<T>`.   |
+
+Most actions support ordinary call syntax and pipeline syntax:
+
+```c++
+auto field = df.ViewField(0);
+
+act::Fill(field, 42);
+field | act::Fill(7);
+
+auto allPositive = field | act::AllOf([](int value) { return value > 0; });
+auto minimum     = field | act::Min();
+auto sorted      = field | act::IsSorted();
+```
+
+Whole-dataframe value operations should be expressed through `dataframe.Values()`, which currently returns the flat
+value range in physical storage order. Use `ViewField`, `ViewRecord`, or `Slice` first when the operation should apply
+to a specific logical region.
+
 ### DataFrame targeted features
 
 - Storage is consecutive in memory

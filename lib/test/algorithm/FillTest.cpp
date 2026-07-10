@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <array>
 #include <ranges>
+#include <span>
 
 #include "lugizmo/dataframe/DataFrame.h"
 
@@ -29,15 +30,15 @@ TEST(AlgoAct, FillRange)
 {
     auto values = std::array{1, 2, 3, 4};
 
-    auto filled = act::Fill(values, 7);
+    auto filled = act::Fill(std::span{values}, 7);
     EXPECT_TRUE(std::ranges::all_of(filled, [](int const value) { return value == 7; }));
 
-    auto piped = values | act::Fill(4) | view::Filter([](int const value) { return value == 4; });
+    auto piped = std::span{values} | act::Fill(4) | view::Filter([](int const value) { return value == 4; });
     EXPECT_EQ(std::ranges::distance(piped), static_cast<std::ptrdiff_t>(values.size()));
 }
 
 /**
- * @brief Fill mutates all DataFrame values and supports direct and pipeline syntax.
+ * @brief Fill mutates DataFrame Values() and supports direct and pipeline syntax.
  * @see   lgz::act::Fill
  */
 TEST(AlgoAct, FillDataFrame)
@@ -47,10 +48,10 @@ TEST(AlgoAct, FillDataFrame)
     auto field = act::Fill(dataframe.ViewField(0), 5);
     EXPECT_TRUE(std::ranges::all_of(field, [](int const value) { return value == 5; }));
 
-    auto direct = act::Fill(dataframe, 3);
+    auto direct = act::Fill(dataframe.Values(), 3);
     EXPECT_TRUE(std::ranges::all_of(direct, [](int const value) { return value == 3; }));
 
-    auto piped = dataframe | act::Fill(9) | view::Filter([](int const value) { return value > 5; });
+    auto piped = dataframe.Values() | act::Fill(9) | view::Filter([](int const value) { return value > 5; });
     EXPECT_EQ(std::ranges::distance(piped), static_cast<std::ptrdiff_t>(dataframe.Size()));
     EXPECT_TRUE(std::ranges::all_of(dataframe.Values(), [](int const value) { return value == 9; }));
 }

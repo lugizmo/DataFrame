@@ -13,12 +13,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace lgz {
-
-    template<typename T, typename F, typename R, typename L>
-    struct DataFrame;
-
-} // namespace lgz
+#include "lugizmo/dataframe/algorithm/AlgorithmTraits.h"
 
 namespace lgz::act {
 
@@ -27,24 +22,13 @@ namespace lgz::act {
      * @details Lvalue non-view ranges are referenced. Views and temporary viewable
      *          ranges are retained according to `std::views::all` ownership rules.
      */
-    template<std::ranges::viewable_range Range, typename Value>
-    requires std::ranges::output_range<std::views::all_t<Range>, Value const&>
+    template<typename Range, typename Value>
+    requires internal::FillCompatible<Range, Value>
     constexpr auto Fill(Range&& range, Value const& value)
     {
         auto result = std::views::all(std::forward<Range>(range));
         std::ranges::fill(result, value);
         return result;
-    }
-
-    /**
-     * @brief Fills every DataFrame value in physical storage order.
-     * @return A mutable view over all filled values.
-     */
-    template<typename T, typename F, typename R, typename L, typename Value>
-    requires requires(DataFrame<T, F, R, L>& dataframe, Value const& value) {  Fill(dataframe.Values(), value); }
-    constexpr auto Fill(DataFrame<T, F, R, L>& dataframe, Value const& value)
-    {
-        return Fill(dataframe.Values(), value);
     }
 
     namespace internal {
