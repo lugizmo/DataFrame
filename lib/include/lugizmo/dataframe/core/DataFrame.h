@@ -623,7 +623,7 @@ namespace lgz {
          *  @copydoc ViewField
          */
         template<typename Storage>
-        auto operator|(this auto& self, SelectField<FldT, Storage> const& index) noexcept -> ValueView<decltype(self), RecI>
+        auto operator|(this auto& self, view::Field<FldT, Storage> const& index) noexcept -> ValueView<decltype(self), RecI>
         {
             return self.ViewField(index.Value());
         }
@@ -633,7 +633,7 @@ namespace lgz {
          * @copydoc ViewRecord
          */
         template<typename Storage>
-        auto operator|(this auto& self, SelectRecord<RecT, Storage> const& index) noexcept -> RecordValueView<decltype(self), FldI>
+        auto operator|(this auto& self, view::Record<RecT, Storage> const& index) noexcept -> RecordValueView<decltype(self), FldI>
         {
             return self.ViewRecord(index.Value());
         }
@@ -643,17 +643,17 @@ namespace lgz {
          * @copydoc ViewFieldIndexed
          */
         template<typename Storage>
-        auto operator|(this auto& self, SelectFieldIndexed<FldT, Storage> const& index) noexcept -> IndexedValueView<decltype(self), RecI>
+        auto operator|(this auto& self, view::FieldIndexed<FldT, Storage> const& index) noexcept -> IndexedValueView<decltype(self), RecI>
         {
             return self.ViewFieldIndexed(index.Value());
         }
 
         /**
-         * @brief   Alternative syntax for GetRecordIndexed()
+         * @brief   Alternative syntax for ViewRecordIndexed()
          * @copydoc ViewRecordIndexed
          */
         template<typename Storage>
-        auto operator|(this auto& self, SelectRecordIndexed<RecT, Storage> const& index) noexcept -> IndexedRecordValueView<decltype(self), FldI>
+        auto operator|(this auto& self, view::RecordIndexed<RecT, Storage> const& index) noexcept -> IndexedRecordValueView<decltype(self), FldI>
         {
             return self.ViewRecordIndexed(index.Value());
         }

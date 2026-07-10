@@ -195,10 +195,10 @@ Test file: [DataFrameViewsTest.cpp](/lib/test/core/DataFrameViewsTest.cpp)
 | ✅    | ViewFieldIndexed(field) [const]            | DFViewIndexed<T[ const], ...> | ✔  | ✔  | ✔  | ✔   |
 | ✅    | ViewRecordIndexed(record) [const]          | DFViewIndexed<T[ const], ...> | ✔  | ✔  | ✔  | ✔   |
 | ✅    | ViewRecord(record) [const]                 | DFView<T[ const], FldI>       | ✔  | ✔  | ✔  | ✔   |
-| ✅    | operator\|(SelectField<F>) [const]         | DFView<T[ const], RecI>       | ✔  | ✔  | ✔  | ✔   |
-| ✅    | operator\|(SelectRecord<R>) [const]        | DFView<T[ const], FldI>       | ✔  | ✔  | ✔  | ✔   |
-| ✅    | operator\|(SelectFieldIndexed<F>) [const]  | DFViewIndexed<...>            | ✔  | ✔  | ✔  | ✔   |
-| ✅    | operator\|(SelectRecordIndexed<R>) [const] | DFViewIndexed<...>            | ✔  | ✔  | ✔  | ✔   |
+| ✅    | operator\|(view::Field<F>) [const]         | DFView<T[ const], RecI>       | ✔  | ✔  | ✔  | ✔   |
+| ✅    | operator\|(view::Record<R>) [const]        | DFView<T[ const], FldI>       | ✔  | ✔  | ✔  | ✔   |
+| ✅    | operator\|(view::FieldIndexed<F>) [const]  | DFViewIndexed<...>            | ✔  | ✔  | ✔  | ✔   |
+| ✅    | operator\|(view::RecordIndexed<R>) [const] | DFViewIndexed<...>            | ✔  | ✔  | ✔  | ✔   |
 | ✅    | Fields() const                             | Flds                          | ✔  | ✔  | ✔  | ✔   |
 | ✅    | Records() const                            | Recs                          | ✔  | ✔  | ✔  | ✔   |
 

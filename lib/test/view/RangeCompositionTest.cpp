@@ -5,9 +5,9 @@
 // http://www.apache.org/licenses/LICENSE-2.0 for full license information.
 
 //
-// Test that DataFrame views and selectors compose with standard range adaptors.
+// Test that DataFrame views and selection adaptors compose with standard range adaptors.
 //
-// ✅ RangeAdaptors - View*/Select* compose with filter and transform
+// ✅ RangeAdaptors - DataFrame views compose with filter and transform
 //
 
 #include "gtest/gtest.h"
@@ -36,7 +36,7 @@ namespace {
 } // namespace
 
 /**
- * @brief DataFrame views and selector results compose with standard range adaptors.
+ * @brief DataFrame views and selection results compose with standard range adaptors.
  * @see   lgz::DFView
  * @see   lgz::DFViewIndexed
  */
@@ -51,14 +51,14 @@ TEST(DataFrameRangeComposition, RangeAdaptors)
     auto field = dataframe.ViewField(1) | std::views::filter(even);
     EXPECT_TRUE(std::ranges::all_of(field, even));
 
-    auto selectedField = constDataframe | SelectField(1) | std::views::filter(even)
+    auto selectedField = constDataframe | lgz::view::Field(1) | std::views::filter(even)
                        | std::views::transform([](auto const value) { return value; });
     EXPECT_TRUE(std::ranges::all_of(selectedField, even));
 
     auto recordView = constDataframe.ViewRecord(0) | std::views::filter(even);
     EXPECT_TRUE(std::ranges::all_of(recordView, even));
 
-    auto selectedRecord = dataframe | SelectRecord(0) | std::views::filter(even);
+    auto selectedRecord = dataframe | lgz::view::Record(0) | std::views::filter(even);
     EXPECT_TRUE(std::ranges::all_of(selectedRecord, even));
 
     auto entries = dataframe.ViewFieldIndexed(1)
@@ -68,6 +68,6 @@ TEST(DataFrameRangeComposition, RangeAdaptors)
     auto values = dataframe.ViewFieldIndexed(1).Values() | std::views::filter(even);
     EXPECT_TRUE(std::ranges::all_of(values, even));
 
-    auto selectedValues = (constDataframe | SelectRecordIndexed(0)).Values() | std::views::filter(even);
+    auto selectedValues = (constDataframe | lgz::view::RecordIndexed(0)).Values() | std::views::filter(even);
     EXPECT_TRUE(std::ranges::all_of(selectedValues, even));
 }

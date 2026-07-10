@@ -20,10 +20,10 @@
 // ✅ SliceRangeFields    - SliceFields(DFRangeIndexBounds)
 // ✅ SliceRangeRecords   - SliceRecords(DFRangeIndexBounds)
 // ✅ SliceRangeMixed     - Slice(bounds, keys) / Slice(keys, bounds)
-// ✅ SelectField         - operator|(SelectField<F>) [const]     -> DFView<T[ const], RecI>
-// ✅ SelectRecord        - operator|(SelectRecord<R>) [const]    -> DFSpan<T[ const], FldI>
-// ✅ SelectFieldIndexed  - operator|(SelectFieldIndexed<F>) [const]  -> DFViewIndexed<...>
-// ✅ SelectRecordIndexed - operator|(SelectRecordIndexed<R>) [const] -> DFViewIndexed<...>
+// ✅ Field               - operator|(view::Field<F>) [const]        -> DFView<T[ const], RecI>
+// ✅ Record              - operator|(view::Record<R>) [const]       -> DFSpan<T[ const], FldI>
+// ✅ FieldIndexed        - operator|(view::FieldIndexed<F>) [const] -> DFViewIndexed<...>
+// ✅ RecordIndexed       - operator|(view::RecordIndexed<R>) [const] -> DFViewIndexed<...>
 // ✅ Fields              - Fields() const -> Flds
 // ✅ Records             - Records() const -> Recs
 //
@@ -440,10 +440,10 @@ TEST(RM_DataframeViewsRange, SliceMixed)
 }
 
 /**
- *  @brief df | SelectField(field) yields the same view as ViewField.
- *  @see   lgz::DataFrame.operator|(SelectField<F>)
+ *  @brief df | view::Field(field) yields the same view as ViewField.
+ *  @see   lgz::DataFrame.operator|(view::Field<F>)
  */
-TYPED_TEST(RM_DataframeViews, SelectField)
+TYPED_TEST(RM_DataframeViews, Field)
 {
     using Cfg = TypeParam;
     auto df   = BuildFilled<Cfg>();
@@ -454,7 +454,7 @@ TYPED_TEST(RM_DataframeViews, SelectField)
         for (std::size_t f = 0; f < Cfg::FLD_COUNT; ++f)
         {
             auto const fieldKey = Cfg::FieldKey(f);
-            auto const selector = SelectField{fieldKey};
+            auto const selector = lgz::view::Field{fieldKey};
             auto const view = constDf | selector;
             ASSERT_EQ(view.Size(), Cfg::REC_COUNT);
 
@@ -466,17 +466,17 @@ TYPED_TEST(RM_DataframeViews, SelectField)
 
     {
         // mutable selection writes through to the dataframe
-        auto view = df | SelectField(Cfg::FieldKey(0));
+        auto view = df | lgz::view::Field(Cfg::FieldKey(0));
         view[0] = 101;
         EXPECT_EQ(*std::as_const(df).GetValue(Cfg::FieldKey(0), Cfg::RecordKey(0)), 101);
     }
 }
 
 /**
- *  @brief df | SelectRecord(record) yields the same view as ViewRecord.
- *  @see   lgz::DataFrame.operator|(SelectRecord<R>)
+ *  @brief df | view::Record(record) yields the same view as ViewRecord.
+ *  @see   lgz::DataFrame.operator|(view::Record<R>)
  */
-TYPED_TEST(RM_DataframeViews, SelectRecord)
+TYPED_TEST(RM_DataframeViews, Record)
 {
     using Cfg = TypeParam;
     auto df   = BuildFilled<Cfg>();
@@ -486,7 +486,7 @@ TYPED_TEST(RM_DataframeViews, SelectRecord)
         auto const& constDf = std::as_const(df);
         for (std::size_t r = 0; r < Cfg::REC_COUNT; ++r)
         {
-            auto const view = constDf | SelectRecord(Cfg::RecordKey(r));
+            auto const view = constDf | lgz::view::Record(Cfg::RecordKey(r));
             static_assert(std::ranges::contiguous_range<decltype(view)>);
             ASSERT_EQ(view.Size(), Cfg::FLD_COUNT);
 
@@ -498,17 +498,17 @@ TYPED_TEST(RM_DataframeViews, SelectRecord)
 
     {
         // mutable selection writes through to the dataframe
-        auto view = df | SelectRecord(Cfg::RecordKey(0));
+        auto view = df | lgz::view::Record(Cfg::RecordKey(0));
         view[0] = 102;
         EXPECT_EQ(*std::as_const(df).GetValue(Cfg::FieldKey(0), Cfg::RecordKey(0)), 102);
     }
 }
 
 /**
- *  @brief df | SelectFieldIndexed(field) yields the same view as ViewFieldIndexed.
- *  @see   lgz::DataFrame.operator|(SelectFieldIndexed<F>)
+ *  @brief df | view::FieldIndexed(field) yields the same view as ViewFieldIndexed.
+ *  @see   lgz::DataFrame.operator|(view::FieldIndexed<F>)
  */
-TYPED_TEST(RM_DataframeViews, SelectFieldIndexed)
+TYPED_TEST(RM_DataframeViews, FieldIndexed)
 {
     using Cfg = TypeParam;
     auto df   = BuildFilled<Cfg>();
@@ -518,7 +518,7 @@ TYPED_TEST(RM_DataframeViews, SelectFieldIndexed)
         auto const& constDf = std::as_const(df);
         for (std::size_t f = 0; f < Cfg::FLD_COUNT; ++f)
         {
-            auto const view = constDf | SelectFieldIndexed(Cfg::FieldKey(f));
+            auto const view = constDf | lgz::view::FieldIndexed(Cfg::FieldKey(f));
             ASSERT_EQ(view.Size(), Cfg::REC_COUNT);
 
             std::size_t r = 0;
@@ -534,17 +534,17 @@ TYPED_TEST(RM_DataframeViews, SelectFieldIndexed)
 
     {
         // mutable indexed selection writes through to the dataframe
-        auto view = df | SelectFieldIndexed(Cfg::FieldKey(0));
+        auto view = df | lgz::view::FieldIndexed(Cfg::FieldKey(0));
         view[0].val = 103;
         EXPECT_EQ(*std::as_const(df).GetValue(Cfg::FieldKey(0), Cfg::RecordKey(0)), 103);
     }
 }
 
 /**
- *  @brief df | SelectRecordIndexed(record) yields the same view as ViewRecordIndexed.
- *  @see   lgz::DataFrame.operator|(SelectRecordIndexed<R>)
+ *  @brief df | view::RecordIndexed(record) yields the same view as ViewRecordIndexed.
+ *  @see   lgz::DataFrame.operator|(view::RecordIndexed<R>)
  */
-TYPED_TEST(RM_DataframeViews, SelectRecordIndexed)
+TYPED_TEST(RM_DataframeViews, RecordIndexed)
 {
     using Cfg = TypeParam;
     auto df   = BuildFilled<Cfg>();
@@ -554,7 +554,7 @@ TYPED_TEST(RM_DataframeViews, SelectRecordIndexed)
         auto const& constDf = std::as_const(df);
         for (std::size_t r = 0; r < Cfg::REC_COUNT; ++r)
         {
-            auto const view = constDf | SelectRecordIndexed(Cfg::RecordKey(r));
+            auto const view = constDf | lgz::view::RecordIndexed(Cfg::RecordKey(r));
             static_assert(std::ranges::contiguous_range<decltype(view.Values())>);
             ASSERT_EQ(view.Size(), Cfg::FLD_COUNT);
 
@@ -571,7 +571,7 @@ TYPED_TEST(RM_DataframeViews, SelectRecordIndexed)
 
     {
         // mutable indexed selection writes through to the dataframe
-        auto view = df | SelectRecordIndexed(Cfg::RecordKey(0));
+        auto view = df | lgz::view::RecordIndexed(Cfg::RecordKey(0));
         view[0].val = 104;
         EXPECT_EQ(*std::as_const(df).GetValue(Cfg::FieldKey(0), Cfg::RecordKey(0)), 104);
     }

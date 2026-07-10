@@ -5,13 +5,13 @@
 // http://www.apache.org/licenses/LICENSE-2.0 for full license information.
 
 //
-// Test DataFrame selector adaptor storage and lifetime behavior.
+// Test DataFrame view selection adaptor storage and lifetime behavior.
 //
-// ✅ SelectFieldBorrowed        - lvalue field keys are borrowed without copying
-// ✅ SelectFieldIndexedOwned    - temporary field keys are owned
-// ✅ SelectRecordBorrowedCopy   - copied borrowing selectors retain the reference
-// ✅ SelectRecordIndexedOwned   - owned selectors are independently copyable
-// ✅ ConstRvalueOwned           - const rvalues are copied into owned storage
+// ✅ FieldBorrowed        - lvalue field keys are borrowed without copying
+// ✅ FieldIndexedOwned    - temporary field keys are owned
+// ✅ RecordBorrowedCopy   - copied borrowing adaptors retain the reference
+// ✅ RecordIndexedOwned   - owned adaptors are independently copyable
+// ✅ ConstRvalueOwned     - const rvalues are copied into owned storage
 //
 
 #include "gtest/gtest.h"
@@ -72,18 +72,17 @@ namespace {
 } // namespace
 
 /**
- * @brief SelectField borrows an lvalue key without copying or moving it.
- * @see   lgz::SelectField
+ * @brief view::Field borrows an lvalue key without copying or moving it.
+ * @see   lgz::view::Field
  */
-TEST(Selector, SelectFieldBorrowed)
+TEST(ViewSelection, FieldBorrowed)
 {
-    using namespace lgz;
-
     auto key = LargeKey(7);
     LargeKey::ResetCounts();
-    auto selector = SelectField(key);
+    auto selector = lgz::view::Field(key);
 
-    static_assert(std::is_same_v<decltype(selector), SelectField<LargeKey, std::reference_wrapper<LargeKey const>>>);
+    static_assert(std::is_same_v<decltype(selector),
+                                 lgz::view::Field<LargeKey, std::reference_wrapper<LargeKey const>>>);
     static_assert(sizeof(selector) == sizeof(std::reference_wrapper<LargeKey const>));
     EXPECT_EQ(&selector.Value(), &key);
     EXPECT_EQ(LargeKey::copies, 0);
@@ -91,15 +90,13 @@ TEST(Selector, SelectFieldBorrowed)
 }
 
 /**
- * @brief SelectFieldIndexed owns a temporary key moved into the selector.
- * @see   lgz::SelectFieldIndexed
+ * @brief view::FieldIndexed owns a temporary key moved into the adaptor.
+ * @see   lgz::view::FieldIndexed
  */
-TEST(Selector, SelectFieldIndexedOwned)
+TEST(ViewSelection, FieldIndexedOwned)
 {
-    using namespace lgz;
-
     LargeKey::ResetCounts();
-    auto selector = SelectFieldIndexed(LargeKey(8));
+    auto selector = lgz::view::FieldIndexed(LargeKey(8));
 
     EXPECT_EQ(selector.Value().values.front(), 8);
     EXPECT_EQ(selector.Value().values.back(), 8);
@@ -108,15 +105,13 @@ TEST(Selector, SelectFieldIndexedOwned)
 }
 
 /**
- * @brief Copying a borrowing SelectRecord keeps borrowing the original key.
- * @see   lgz::SelectRecord
+ * @brief Copying a borrowing view::Record keeps borrowing the original key.
+ * @see   lgz::view::Record
  */
-TEST(Selector, SelectRecordBorrowedCopy)
+TEST(ViewSelection, RecordBorrowedCopy)
 {
-    using namespace lgz;
-
     auto key = LargeKey(9);
-    auto selector = SelectRecord(key);
+    auto selector = lgz::view::Record(key);
     LargeKey::ResetCounts();
     auto copy = selector;
 
@@ -126,14 +121,12 @@ TEST(Selector, SelectRecordBorrowedCopy)
 }
 
 /**
- * @brief Copying an owning SelectRecordIndexed gives the copy its own key.
- * @see   lgz::SelectRecordIndexed
+ * @brief Copying an owning view::RecordIndexed gives the copy its own key.
+ * @see   lgz::view::RecordIndexed
  */
-TEST(Selector, SelectRecordIndexedOwned)
+TEST(ViewSelection, RecordIndexedOwned)
 {
-    using namespace lgz;
-
-    auto selector = SelectRecordIndexed(LargeKey(10));
+    auto selector = lgz::view::RecordIndexed(LargeKey(10));
     LargeKey::ResetCounts();
     auto copy = selector;
 
@@ -144,17 +137,15 @@ TEST(Selector, SelectRecordIndexedOwned)
 
 /**
  * @brief A const rvalue is copied into owned storage instead of being borrowed.
- * @see   lgz::SelectField
+ * @see   lgz::view::Field
  */
-TEST(Selector, ConstRvalueOwned)
+TEST(ViewSelection, ConstRvalueOwned)
 {
-    using namespace lgz;
-
     auto const key = LargeKey(11);
     LargeKey::ResetCounts();
-    auto selector = SelectField(std::move(key));
+    auto selector = lgz::view::Field(std::move(key));
 
-    static_assert(std::is_same_v<decltype(selector), SelectField<LargeKey>>);
+    static_assert(std::is_same_v<decltype(selector), lgz::view::Field<LargeKey>>);
     EXPECT_NE(&selector.Value(), &key);
     EXPECT_EQ(selector.Value().values.front(), 11);
     EXPECT_EQ(LargeKey::copies, 1);
