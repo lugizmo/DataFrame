@@ -202,9 +202,11 @@ TODO this needs an update see DataFrame.h for available types
 Algorithms live in two namespaces:
 
 - `lgz::view` contains lazy, non-mutating range adaptors. Calling them does not execute work immediately. They build a
-  range that is evaluated when it is iterated.
+  `DFExpression` that is evaluated when it is iterated. Composed Lugizmo view chains keep their dataframe identity, so
+  they can still be consumed by `lgz::act`.
 - `lgz::act` contains eager actions and terminal operations. Calling them performs work immediately, mutates data when
-  the operation is mutating, or returns a final result such as `bool` or `std::optional<T>`.
+  the operation is mutating, or returns a final result such as `bool` or `std::optional<T>`. Actions consume
+  `DFExpression` inputs.
 
 This distinction is intentional: importing only `lgz::view` should not expose operations that unexpectedly mutate or
 execute a full traversal.
@@ -220,22 +222,25 @@ execute a full traversal.
 | `view::FieldIndexed`  | Pipe selector for `DataFrame::ViewFieldIndexed(...)`.                                    |
 | `view::RecordIndexed` | Pipe selector for `DataFrame::ViewRecordIndexed(...)`.                                   |
 
+Member view functions such as `ViewField()` and `ViewRecord()` return ordinary range-compatible view objects. Use them
+directly with the standard library when you want to stay in `std::ranges` world. Use the pipe selectors when you want to
+enter Lugizmo expression world and end the chain with `lgz::act`.
+
 Example:
 
 ```c++
 using namespace lgz;
 
-auto positives = df.ViewField(0) | view::Filter([](int value) { return value > 0; });
-auto zeros     = df.ViewRecord(0) | view::Fill(0);
+auto stdPositives = df.ViewField(0) | std::views::filter([](int value) { return value > 0; });
 
-auto field = df | view::Field(0);
+auto positives = df | view::Field(0) | view::Filter([](int value) { return value > 0; });
+auto zeros     = df | view::Record(0) | view::Fill(0);
 ```
 
 ### Eager action algorithms
 
-`lgz::act` algorithms are DataFrame actions. They are intentionally constrained to Lugizmo value ranges
-(`DFView`, `DFSpan`, `DFViewIndexed`, `DFSlice`) and the flat `std::span` returned by `DataFrame::Values()`;
-they are not general replacements for `std::ranges` algorithms on arbitrary containers.
+`lgz::act` algorithms are DataFrame actions. They intentionally consume `DFExpression` chains, not arbitrary containers
+and not direct member views. They are not general replacements for `std::ranges` algorithms.
 
 Chain-preserving actions mutate or visit the selected range and return a range/result object that can still be used for
 continued composition.
@@ -262,17 +267,18 @@ Most actions support ordinary call syntax and pipeline syntax:
 ```c++
 auto field = df.ViewField(0);
 
-act::Fill(field, 42);
-field | act::Fill(7);
+std::ranges::fill(field, 42);
 
-auto allPositive = field | act::AllOf([](int value) { return value > 0; });
-auto minimum     = field | act::Min();
-auto sorted      = field | act::IsSorted();
+df | view::Field(0) | act::Fill(7);
+
+auto allPositive = df | view::Field(0) | act::AllOf([](int value) { return value > 0; });
+auto minimum     = df | view::Field(0) | act::Min();
+auto sorted      = df | view::Record(0) | act::IsSorted();
 ```
 
-Whole-dataframe value operations should be expressed through `dataframe.Values()`, which currently returns the flat
-value range in physical storage order. Use `ViewField`, `ViewRecord`, or `Slice` first when the operation should apply
-to a specific logical region.
+Use `ViewField`, `ViewRecord`, `Values`, or `Slice` directly with standard algorithms when you want plain range
+composition. Use `df | view::Field(...)`, `df | view::Record(...)`, or another Lugizmo expression entry point when the
+chain should end in `lgz::act`.
 
 ### DataFrame targeted features
 

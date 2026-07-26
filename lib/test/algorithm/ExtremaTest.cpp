@@ -7,16 +7,15 @@
 //
 // Test terminal extrema actions.
 //
-// ✅ Min    - Min(range) / range | Min()
-// ✅ Max    - Max(range) / range | Max()
-// ✅ MinMax - MinMax(range) / range | MinMax()
+// ✅ Min    - Min(expression) / expression | Min()
+// ✅ Max    - Max(expression) / expression | Max()
+// ✅ MinMax - MinMax(expression) / expression | MinMax()
 //
 
 #include "gtest/gtest.h"
 
 #include <array>
 #include <optional>
-#include <span>
 #include <utility>
 #include <vector>
 
@@ -48,106 +47,60 @@ namespace {
 
     static_assert(!CanMin<std::vector<int>>);
     static_assert(!CanPipeMin<std::vector<int>>);
+    static_assert(!CanMin<decltype(std::declval<DataFrame<int, int, int>&>().ViewField(0))>);
+    static_assert(CanMin<decltype(std::declval<DataFrame<int, int, int>&>() | view::Field(0))>);
 
 } // namespace
 
 /**
- * @brief Min returns the smallest copied range value or an empty optional for an empty range.
+ * @brief Min returns the smallest copied expression value or an empty optional for an empty expression.
  * @see   lgz::act::Min
  */
-TEST(AlgoAct, MinRange)
-{
-    auto const values = std::array{4, 1, 9, 2};
-    EXPECT_EQ(act::Min(std::span{values}), std::optional{1});
-    EXPECT_EQ(std::span{values} | act::Min(), std::optional{1});
-
-    auto const empty = std::span<int const>{};
-    EXPECT_FALSE(act::Min(empty).has_value());
-
-}
-
-/**
- * @brief Min uses DataFrame Values() in physical storage order.
- * @see   lgz::act::Min
- */
-TEST(AlgoAct, MinDataFrame)
+TEST(AlgoAct, MinExpression)
 {
     auto dataframe = BuildFrame();
 
-    EXPECT_EQ(act::Min(dataframe.Values()), std::optional{1});
-    EXPECT_EQ(dataframe.Values() | act::Min(), std::optional{1});
-    EXPECT_EQ(act::Min(std::as_const(dataframe).Values()), std::optional{1});
+    EXPECT_EQ(act::Min(dataframe | view::Record(0)), std::optional{1});
+    EXPECT_EQ((dataframe | view::Record(0) | act::Min()), std::optional{1});
+    EXPECT_EQ(act::Min(std::as_const(dataframe) | view::Record(0)), std::optional{1});
+
+    auto empty = DataFrame<int, int, int>{};
+    EXPECT_FALSE((empty | view::Record(0) | act::Min()).has_value());
 }
 
 /**
- * @brief Max returns the largest copied range value or an empty optional for an empty range.
+ * @brief Max returns the largest copied expression value or an empty optional for an empty expression.
  * @see   lgz::act::Max
  */
-TEST(AlgoAct, MaxRange)
-{
-    auto const values = std::array{4, 1, 9, 2};
-    EXPECT_EQ(act::Max(std::span{values}), std::optional{9});
-    EXPECT_EQ(std::span{values} | act::Max(), std::optional{9});
-
-    auto const empty = std::span<int const>{};
-    EXPECT_FALSE(act::Max(empty).has_value());
-}
-
-/**
- * @brief Max uses DataFrame Values() in physical storage order.
- * @see   lgz::act::Max
- */
-TEST(AlgoAct, MaxDataFrame)
+TEST(AlgoAct, MaxExpression)
 {
     auto dataframe = BuildFrame();
 
-    EXPECT_EQ(act::Max(dataframe.Values()), std::optional{9});
-    EXPECT_EQ(dataframe.Values() | act::Max(), std::optional{9});
-    EXPECT_EQ(act::Max(std::as_const(dataframe).Values()), std::optional{9});
+    EXPECT_EQ(act::Max(dataframe | view::Record(1)), std::optional{9});
+    EXPECT_EQ((dataframe | view::Record(1) | act::Max()), std::optional{9});
+    EXPECT_EQ(act::Max(std::as_const(dataframe) | view::Record(1)), std::optional{9});
 }
 
 /**
- * @brief MinMax returns the smallest and largest copied range values or an empty optional for an empty range.
+ * @brief MinMax returns the smallest and largest copied expression values or an empty optional for an empty expression.
  * @see   lgz::act::MinMax
  */
-TEST(AlgoAct, MinMaxRange)
-{
-    auto const values = std::array{4, 1, 9, 2};
-
-    auto const direct = act::MinMax(std::span{values});
-    ASSERT_TRUE(direct.has_value());
-    EXPECT_EQ(direct->min, 1);
-    EXPECT_EQ(direct->max, 9);
-
-    auto const piped = std::span{values} | act::MinMax();
-    ASSERT_TRUE(piped.has_value());
-    EXPECT_EQ(piped->min, 1);
-    EXPECT_EQ(piped->max, 9);
-
-    auto const empty = std::span<int const>{};
-    EXPECT_FALSE(act::MinMax(empty).has_value());
-}
-
-/**
- * @brief MinMax uses DataFrame Values() in physical storage order.
- * @see   lgz::act::MinMax
- */
-TEST(AlgoAct, MinMaxDataFrame)
+TEST(AlgoAct, MinMaxExpression)
 {
     auto dataframe = BuildFrame();
 
-    auto const direct = act::MinMax(dataframe.Values());
+    auto const direct = act::MinMax(dataframe | view::Record(0));
     ASSERT_TRUE(direct.has_value());
     EXPECT_EQ(direct->min, 1);
-    EXPECT_EQ(direct->max, 9);
+    EXPECT_EQ(direct->max, 4);
 
-    auto const piped = dataframe.Values() | act::MinMax();
+    auto const piped = dataframe | view::Record(0) | act::MinMax();
     ASSERT_TRUE(piped.has_value());
     EXPECT_EQ(piped->min, 1);
-    EXPECT_EQ(piped->max, 9);
+    EXPECT_EQ(piped->max, 4);
 
-    auto const constFrame = act::MinMax(std::as_const(dataframe).Values());
+    auto const constFrame = act::MinMax(std::as_const(dataframe) | view::Record(1));
     ASSERT_TRUE(constFrame.has_value());
-    EXPECT_EQ(constFrame->min, 1);
+    EXPECT_EQ(constFrame->min, 2);
     EXPECT_EQ(constFrame->max, 9);
 }

@@ -1,0 +1,79 @@
+// Filename: Expression.h
+// Copyright 2026 Lukas Guz
+// Licensed under the Apache License, Version 2.0.
+// See the LICENSE file in the project root or at
+// http://www.apache.org/licenses/LICENSE-2.0 for full license information.
+
+#ifndef LUGIZMO_DATAFRAME_ALGORITHM_EXPRESSION_H
+#define LUGIZMO_DATAFRAME_ALGORITHM_EXPRESSION_H
+
+#include <ranges>
+#include <utility>
+
+namespace lgz {
+
+    /**
+     * @brief Lightweight Lugizmo marker for a lazy composed dataframe value expression.
+     * @details `DFExpression` preserves dataframe-library identity after `lgz::view`
+     *          adaptors wrap an input range in standard range views. It is still a
+     *          normal view and forwards iteration to the stored base view.
+     *
+     *          The first implementation intentionally stores only the composed view.
+     *          Future kernel/fusion metadata can be added without changing the public
+     *          algorithm shape.
+     */
+    template<typename View>
+    class DFExpression : public std::ranges::view_interface<DFExpression<View>>
+    {
+        static_assert(std::ranges::view<View>, "DFExpression requires a standard view type.");
+
+        View view;
+
+    public:
+
+        // ======== CONSTRUCTION ===================================================================================================================================================
+
+        constexpr DFExpression() requires std::default_initializable<View> = default;
+
+        explicit constexpr DFExpression(View baseView) : view(std::move(baseView)) {}
+
+        // ======== ACCESS =========================================================================================================================================================
+
+        [[nodiscard]] constexpr auto Base() noexcept -> View& { return view; }
+        [[nodiscard]] constexpr auto Base() const noexcept -> View const& { return view; }
+
+        // ======== ITERATORS ======================================================================================================================================================
+        // NOLINTBEGIN(readability-identifier-naming)
+
+        [[nodiscard]] constexpr auto begin() { return std::ranges::begin(view); }
+        [[nodiscard]] constexpr auto end() { return std::ranges::end(view); }
+
+        [[nodiscard]] constexpr auto begin() const requires std::ranges::range<View const>
+        {
+            return std::ranges::begin(view);
+        }
+
+        [[nodiscard]] constexpr auto end() const requires std::ranges::range<View const>
+        {
+            return std::ranges::end(view);
+        }
+
+        [[nodiscard]] constexpr auto size() requires std::ranges::sized_range<View>
+        {
+            return std::ranges::size(view);
+        }
+
+        [[nodiscard]] constexpr auto size() const requires std::ranges::sized_range<View const>
+        {
+            return std::ranges::size(view);
+        }
+
+        // NOLINTEND(readability-identifier-naming)
+    };
+
+    template<typename View>
+    DFExpression(View) -> DFExpression<View>;
+
+} // namespace lgz
+
+#endif // LUGIZMO_DATAFRAME_ALGORITHM_EXPRESSION_H

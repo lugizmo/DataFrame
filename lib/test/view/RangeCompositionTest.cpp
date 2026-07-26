@@ -36,7 +36,7 @@ namespace {
 } // namespace
 
 /**
- * @brief DataFrame views and selection results compose with standard range adaptors.
+ * @brief DataFrame member views and selector expressions compose with standard range adaptors.
  * @see   lgz::DFView
  * @see   lgz::DFViewIndexed
  */
@@ -68,6 +68,8 @@ TEST(DataFrameRangeComposition, RangeAdaptors)
     auto values = dataframe.ViewFieldIndexed(1).Values() | std::views::filter(even);
     EXPECT_TRUE(std::ranges::all_of(values, even));
 
-    auto selectedValues = (constDataframe | lgz::view::RecordIndexed(0)).Values() | std::views::filter(even);
+    auto selectedValues = (constDataframe | lgz::view::RecordIndexed(0))
+                        | std::views::transform([](auto const entry) { return entry.val; })
+                        | std::views::filter(even);
     EXPECT_TRUE(std::ranges::all_of(selectedValues, even));
 }

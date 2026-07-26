@@ -20,10 +20,10 @@
 // ✅ SliceRangeFields    - SliceFields(DFRangeIndexBounds)
 // ✅ SliceRangeRecords   - SliceRecords(DFRangeIndexBounds)
 // ✅ SliceRangeMixed     - Slice(bounds, keys) / Slice(keys, bounds)
-// ✅ Field               - operator|(view::Field<F>) [const]        -> DFView<T[ const], RecI>
-// ✅ Record              - operator|(view::Record<R>) [const]       -> DFSpan<T[ const], FldI>
-// ✅ FieldIndexed        - operator|(view::FieldIndexed<F>) [const] -> DFViewIndexed<...>
-// ✅ RecordIndexed       - operator|(view::RecordIndexed<R>) [const] -> DFViewIndexed<...>
+// ✅ Field               - operator|(view::Field<F>) [const]        -> DFExpression<DFView<...>>
+// ✅ Record              - operator|(view::Record<R>) [const]       -> DFExpression<DFSpan<...>>
+// ✅ FieldIndexed        - operator|(view::FieldIndexed<F>) [const] -> DFExpression<DFViewIndexed<...>>
+// ✅ RecordIndexed       - operator|(view::RecordIndexed<R>) [const] -> DFExpression<DFViewIndexed<...>>
 // ✅ Fields              - Fields() const -> Flds
 // ✅ Records             - Records() const -> Recs
 //
@@ -440,7 +440,7 @@ TEST(RM_DataframeViewsRange, SliceMixed)
 }
 
 /**
- *  @brief df | view::Field(field) yields the same view as ViewField.
+ *  @brief df | view::Field(field) yields an expression over the same values as ViewField.
  *  @see   lgz::DataFrame.operator|(view::Field<F>)
  */
 TYPED_TEST(RM_DataframeViews, Field)
@@ -456,7 +456,7 @@ TYPED_TEST(RM_DataframeViews, Field)
             auto const fieldKey = Cfg::FieldKey(f);
             auto const selector = lgz::view::Field{fieldKey};
             auto const view = constDf | selector;
-            ASSERT_EQ(view.Size(), Cfg::REC_COUNT);
+            ASSERT_EQ(std::ranges::size(view), Cfg::REC_COUNT);
 
             std::size_t r = 0;
             for (auto const value : view) EXPECT_EQ(value, static_cast<int>(r++ * Cfg::FLD_COUNT + f));
@@ -473,7 +473,7 @@ TYPED_TEST(RM_DataframeViews, Field)
 }
 
 /**
- *  @brief df | view::Record(record) yields the same view as ViewRecord.
+ *  @brief df | view::Record(record) yields an expression over the same values as ViewRecord.
  *  @see   lgz::DataFrame.operator|(view::Record<R>)
  */
 TYPED_TEST(RM_DataframeViews, Record)
@@ -488,7 +488,7 @@ TYPED_TEST(RM_DataframeViews, Record)
         {
             auto const view = constDf | lgz::view::Record(Cfg::RecordKey(r));
             static_assert(std::ranges::contiguous_range<decltype(view)>);
-            ASSERT_EQ(view.Size(), Cfg::FLD_COUNT);
+            ASSERT_EQ(std::ranges::size(view), Cfg::FLD_COUNT);
 
             std::size_t f = 0;
             for (auto const value : view) EXPECT_EQ(value, static_cast<int>(r * Cfg::FLD_COUNT + f++));
@@ -505,7 +505,7 @@ TYPED_TEST(RM_DataframeViews, Record)
 }
 
 /**
- *  @brief df | view::FieldIndexed(field) yields the same view as ViewFieldIndexed.
+ *  @brief df | view::FieldIndexed(field) yields an expression over the same entries as ViewFieldIndexed.
  *  @see   lgz::DataFrame.operator|(view::FieldIndexed<F>)
  */
 TYPED_TEST(RM_DataframeViews, FieldIndexed)
@@ -519,7 +519,7 @@ TYPED_TEST(RM_DataframeViews, FieldIndexed)
         for (std::size_t f = 0; f < Cfg::FLD_COUNT; ++f)
         {
             auto const view = constDf | lgz::view::FieldIndexed(Cfg::FieldKey(f));
-            ASSERT_EQ(view.Size(), Cfg::REC_COUNT);
+            ASSERT_EQ(std::ranges::size(view), Cfg::REC_COUNT);
 
             std::size_t r = 0;
             for (auto [key, value] : view)
@@ -541,7 +541,7 @@ TYPED_TEST(RM_DataframeViews, FieldIndexed)
 }
 
 /**
- *  @brief df | view::RecordIndexed(record) yields the same view as ViewRecordIndexed.
+ *  @brief df | view::RecordIndexed(record) yields an expression over the same entries as ViewRecordIndexed.
  *  @see   lgz::DataFrame.operator|(view::RecordIndexed<R>)
  */
 TYPED_TEST(RM_DataframeViews, RecordIndexed)
@@ -555,8 +555,8 @@ TYPED_TEST(RM_DataframeViews, RecordIndexed)
         for (std::size_t r = 0; r < Cfg::REC_COUNT; ++r)
         {
             auto const view = constDf | lgz::view::RecordIndexed(Cfg::RecordKey(r));
-            static_assert(std::ranges::contiguous_range<decltype(view.Values())>);
-            ASSERT_EQ(view.Size(), Cfg::FLD_COUNT);
+            static_assert(std::ranges::contiguous_range<decltype(view.Base().Values())>);
+            ASSERT_EQ(std::ranges::size(view), Cfg::FLD_COUNT);
 
             std::size_t f = 0;
             for (auto [key, value] : view)

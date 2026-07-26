@@ -7,8 +7,7 @@
 //
 // Test the free ForEach algorithm overloads.
 //
-// ✅ DataFrame - ForEach(dataframe, function)
-// ✅ Range     - ForEach(range, function)
+// ✅ Expression - ForEach(expression, function)
 //
 
 #include "gtest/gtest.h"
@@ -42,50 +41,47 @@ namespace {
 } // namespace
 
 /**
- * @brief ForEach traverses mutable and const DataFrame Values() in physical storage order.
+ * @brief ForEach traverses mutable and const DataFrame expressions.
  * @see   lgz::act::ForEach
  */
-TEST(AlgoAct, ForEachDataFrame)
+TEST(AlgoAct, ForEachExpression)
 {
     constexpr auto record = std::array{1, 2, 3, 4, 5};
     auto dataframe        = BuildFrame(record);
 
-    auto result = ForEach(dataframe.Values(), [](int& value) { ++value; });
-    EXPECT_EQ(result.in, dataframe.Values().end());
+    auto expression = dataframe | view::Record(0);
+    auto result = ForEach(expression, [](int& value) { ++value; });
+    EXPECT_EQ(result.in, expression.end());
     ASSERT_NE(dataframe.GetValue(0, 0), nullptr);
     ASSERT_NE(dataframe.GetValue(4, 0), nullptr);
     EXPECT_EQ(*dataframe.GetValue(0, 0), 2);
     EXPECT_EQ(*dataframe.GetValue(4, 0), 6);
 
     auto visited = std::size_t{0};
-    using ConstValues = decltype(std::as_const(dataframe).Values());
-    static_assert(std::is_same_v<std::ranges::range_reference_t<ConstValues>, int const&>);
-    ForEach(std::as_const(dataframe).Values(), [&visited](int const& value) {
+    auto constExpression = std::as_const(dataframe) | view::Record(0);
+    static_assert(std::is_same_v<std::ranges::range_reference_t<decltype(constExpression)>, int const&>);
+    ForEach(constExpression, [&visited](int const& value) {
         EXPECT_GT(value, 0);
         ++visited;
     });
-    EXPECT_EQ(visited, dataframe.Size());
+    EXPECT_EQ(visited, static_cast<std::size_t>(FIELD_COUNT));
 }
 
 /**
- * @brief ForEach applies uniformly to ordinary ranges, DataFrame views, and slices.
+ * @brief ForEach applies uniformly to DataFrame expressions created from selectors.
  * @see   lgz::act::ForEach
  */
-TEST(AlgoAct, ForEachRange)
+TEST(AlgoAct, ForEachSelectedExpressions)
 {
-    auto values = std::array{1, 2, 3};
-    ForEach(std::span{values}, [](int& value) { ++value; });
-    EXPECT_EQ(values, (std::array{2, 3, 4}));
-
     constexpr auto record = std::array{1, 2, 3, 4, 5};
     auto dataframe        = BuildFrame(record);
 
-    auto field = dataframe.ViewField(1);
+    auto field = dataframe | view::Field(1);
     ForEach(field, [](int& value) { value += 2; });
     EXPECT_TRUE(std::ranges::all_of(field, [](int const value) { return value == 4; }));
 
-    auto slice = dataframe.Slice({0, 2}, {0, 1});
-    ForEach(slice, [](int& value) { value *= 2; });
-    EXPECT_EQ((slice[0, 0]), 2);
-    EXPECT_EQ((slice[1, 1]), 6);
+    auto selected = dataframe | view::Record(0);
+    ForEach(selected, [](int& value) { value *= 2; });
+    EXPECT_EQ((dataframe[0, 0]), 2);
+    EXPECT_EQ((dataframe[1, 0]), 8);
 }

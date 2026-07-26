@@ -30,6 +30,7 @@
 #include "lugizmo/dataframe/internal/Compiler.h"
 #include "lugizmo/dataframe/internal/DeducingThis.h"
 #include "lugizmo/dataframe/internal/Concepts.h"
+#include "lugizmo/dataframe/algorithm/Expression.h"
 #include "lugizmo/dataframe/index/IndexBase.h"
 #include "lugizmo/dataframe/index/IndexUnique.h"
 #include "lugizmo/dataframe/index/IndexRange.h"
@@ -619,43 +620,43 @@ namespace lgz {
         }
 
         /**
-         *  @brief   Alternative syntax for ViewField().
+         *  @brief   Expression syntax for ViewField().
          *  @copydoc ViewField
          */
         template<typename Storage>
-        auto operator|(this auto& self, view::Field<FldT, Storage> const& index) noexcept -> ValueView<decltype(self), RecI>
+        auto operator|(this auto& self, view::Field<FldT, Storage> const& index) noexcept
         {
-            return self.ViewField(index.Value());
+            return DFExpression(self.ViewField(index.Value()));
         }
 
         /**
-         * @brief   Alternative syntax for ViewRecord()
+         * @brief   Expression syntax for ViewRecord()
          * @copydoc ViewRecord
          */
         template<typename Storage>
-        auto operator|(this auto& self, view::Record<RecT, Storage> const& index) noexcept -> RecordValueView<decltype(self), FldI>
+        auto operator|(this auto& self, view::Record<RecT, Storage> const& index) noexcept
         {
-            return self.ViewRecord(index.Value());
+            return DFExpression(self.ViewRecord(index.Value()));
         }
 
         /**
-         * @brief   Alternative syntax for ViewFieldIndexed()
+         * @brief   Expression syntax for ViewFieldIndexed()
          * @copydoc ViewFieldIndexed
          */
         template<typename Storage>
-        auto operator|(this auto& self, view::FieldIndexed<FldT, Storage> const& index) noexcept -> IndexedValueView<decltype(self), RecI>
+        auto operator|(this auto& self, view::FieldIndexed<FldT, Storage> const& index) noexcept
         {
-            return self.ViewFieldIndexed(index.Value());
+            return DFExpression(self.ViewFieldIndexed(index.Value()));
         }
 
         /**
-         * @brief   Alternative syntax for ViewRecordIndexed()
+         * @brief   Expression syntax for ViewRecordIndexed()
          * @copydoc ViewRecordIndexed
          */
         template<typename Storage>
-        auto operator|(this auto& self, view::RecordIndexed<RecT, Storage> const& index) noexcept -> IndexedRecordValueView<decltype(self), FldI>
+        auto operator|(this auto& self, view::RecordIndexed<RecT, Storage> const& index) noexcept
         {
-            return self.ViewRecordIndexed(index.Value());
+            return DFExpression(self.ViewRecordIndexed(index.Value()));
         }
 
         // ======== PRINT ==========================================================================================================================================================

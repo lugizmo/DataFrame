@@ -12,12 +12,12 @@
 
 #include "gtest/gtest.h"
 
-#include <array>
+#include <optional>
 #include <ranges>
 
-#include "lugizmo/dataframe/Algorithms.h"
+#include "lugizmo/dataframe/DataFrame.h"
 
-using namespace lgz::view;
+using namespace lgz;
 
 /**
  * @brief Filter supports direct and pipeline syntax while retaining lazy write-through access.
@@ -25,14 +25,22 @@ using namespace lgz::view;
  */
 TEST(AlgoView, FilterRange)
 {
-    auto values = std::array{1, 2, 3, 4, 5};
+    auto dataframe = DataFrame<int, int, int>::FromFieldsAndRecords({0, 1, 2, 3, 4}, {0}, {{1, 2, 3, 4, 5}});
     auto const even = [](int const value) { return value % 2 == 0; };
 
-    auto direct = Filter(values, even);
+    auto direct = view::Filter(dataframe | view::Record(0), even);
+    static_assert(act::internal::DFExpressionRange<decltype(direct)>);
     EXPECT_EQ(std::ranges::distance(direct), 2);
 
-    auto piped = values | Filter(even);
+    auto piped = dataframe | view::Record(0) | view::Filter(even);
     for (int& value : piped) value *= 10;
 
-    EXPECT_EQ(values, (std::array{1, 20, 3, 40, 5}));
+    EXPECT_EQ((dataframe[1, 0]), 20);
+    EXPECT_EQ((dataframe[3, 0]), 40);
+
+    auto const selected = (dataframe | view::Record(0)) |
+                          view::Filter([](int const value) { return value > 10; }) |
+                          view::Filter([](int const value) { return value < 30; }) |
+                          act::Min();
+    EXPECT_EQ(selected, std::optional{20});
 }

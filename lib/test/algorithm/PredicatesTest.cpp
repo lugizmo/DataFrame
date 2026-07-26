@@ -7,16 +7,13 @@
 //
 // Test terminal predicate actions.
 //
-// ✅ AllOf    - AllOf(range, predicate) / range | AllOf(predicate)
-// ✅ AnyOf    - AnyOf(range, predicate) / range | AnyOf(predicate)
-// ✅ NoneOf   - NoneOf(range, predicate) / range | NoneOf(predicate)
-// ✅ IsSorted - IsSorted(range) / range | IsSorted()
+// ✅ AllOf    - AllOf(expression, predicate) / expression | AllOf(predicate)
+// ✅ AnyOf    - AnyOf(expression, predicate) / expression | AnyOf(predicate)
+// ✅ NoneOf   - NoneOf(expression, predicate) / expression | NoneOf(predicate)
+// ✅ IsSorted - IsSorted(expression) / expression | IsSorted()
 //
 
 #include "gtest/gtest.h"
-
-#include <array>
-#include <span>
 
 #include "lugizmo/dataframe/DataFrame.h"
 
@@ -37,115 +34,113 @@ namespace {
 } // namespace
 
 /**
- * @brief AllOf returns whether every projected range element satisfies the predicate.
+ * @brief AllOf returns whether every projected expression element satisfies the predicate.
  * @see   lgz::act::AllOf
  */
-TEST(AlgoAct, AllOfRange)
+TEST(AlgoAct, AllOfExpression)
 {
-    auto const values   = std::array{2, 4, 6};
+    auto dataframe      = BuildSortedFrame();
     auto const positive = [](int const value) { return value > 0; };
     auto const odd      = [](int const value) { return value % 2 != 0; };
 
-    EXPECT_TRUE(act::AllOf(std::span{values}, positive));
-    EXPECT_FALSE(act::AllOf(std::span{values}, odd));
-    EXPECT_TRUE(std::span{values} | act::AllOf(positive));
+    EXPECT_TRUE(act::AllOf(dataframe | view::Record(0), positive));
+    EXPECT_FALSE(act::AllOf(dataframe | view::Record(0), odd));
+    EXPECT_TRUE(dataframe | view::Record(0) | act::AllOf(positive));
 }
 
 /**
- * @brief AllOf uses DataFrame Values() in physical storage order.
+ * @brief AllOf supports const DataFrame expressions.
  * @see   lgz::act::AllOf
  */
 TEST(AlgoAct, AllOfDataFrame)
 {
     auto dataframe = BuildSortedFrame();
 
-    EXPECT_TRUE(act::AllOf(dataframe.Values(), [](int const value) { return value > 0; }));
-    EXPECT_TRUE(dataframe.Values() | act::AllOf([](int const value) { return value < 5; }));
-    EXPECT_TRUE(act::AllOf(std::as_const(dataframe).Values(), [](int const value) { return value != 0; }));
+    EXPECT_TRUE(act::AllOf(dataframe | view::Field(0), [](int const value) { return value > 0; }));
+    EXPECT_TRUE(dataframe | view::Field(1) | act::AllOf([](int const value) { return value < 5; }));
+    EXPECT_TRUE(act::AllOf(std::as_const(dataframe) | view::Field(0), [](int const value) { return value != 0; }));
 }
 
 /**
- * @brief AnyOf returns whether any projected range element satisfies the predicate.
+ * @brief AnyOf returns whether any projected expression element satisfies the predicate.
  * @see   lgz::act::AnyOf
  */
-TEST(AlgoAct, AnyOfRange)
+TEST(AlgoAct, AnyOfExpression)
 {
-    auto const values = std::array{2, 4, 6};
+    auto dataframe    = BuildSortedFrame();
     auto const odd    = [](int const value) { return value % 2 != 0; };
     auto const large  = [](int const value) { return value > 5; };
 
-    EXPECT_FALSE(act::AnyOf(std::span{values}, odd));
-    EXPECT_TRUE(act::AnyOf(std::span{values}, large));
-    EXPECT_TRUE(std::span{values} | act::AnyOf(large));
+    EXPECT_TRUE(act::AnyOf(dataframe | view::Record(0), odd));
+    EXPECT_FALSE(act::AnyOf(dataframe | view::Record(0), large));
+    EXPECT_TRUE(dataframe | view::Field(0) | act::AnyOf(odd));
 }
 
 /**
- * @brief AnyOf uses DataFrame Values() in physical storage order.
+ * @brief AnyOf supports const DataFrame expressions.
  * @see   lgz::act::AnyOf
  */
 TEST(AlgoAct, AnyOfDataFrame)
 {
     auto dataframe = BuildSortedFrame();
 
-    EXPECT_TRUE(act::AnyOf(dataframe.Values(), [](int const value) { return value == 3; }));
-    EXPECT_TRUE(dataframe.Values() | act::AnyOf([](int const value) { return value == 4; }));
-    EXPECT_FALSE(act::AnyOf(std::as_const(dataframe).Values(), [](int const value) { return value < 0; }));
+    EXPECT_TRUE(act::AnyOf(dataframe | view::Field(0), [](int const value) { return value == 3; }));
+    EXPECT_TRUE(dataframe | view::Field(1) | act::AnyOf([](int const value) { return value == 4; }));
+    EXPECT_FALSE(act::AnyOf(std::as_const(dataframe) | view::Field(0), [](int const value) { return value < 0; }));
 }
 
 /**
- * @brief NoneOf returns whether no projected range element satisfies the predicate.
+ * @brief NoneOf returns whether no projected expression element satisfies the predicate.
  * @see   lgz::act::NoneOf
  */
-TEST(AlgoAct, NoneOfRange)
+TEST(AlgoAct, NoneOfExpression)
 {
-    auto const values = std::array{2, 4, 6};
+    auto dataframe    = BuildSortedFrame();
     auto const odd    = [](int const value) { return value % 2 != 0; };
     auto const large  = [](int const value) { return value > 5; };
 
-    EXPECT_TRUE(act::NoneOf(std::span{values}, odd));
-    EXPECT_FALSE(act::NoneOf(std::span{values}, large));
-    EXPECT_TRUE(std::span{values} | act::NoneOf(odd));
+    EXPECT_FALSE(act::NoneOf(dataframe | view::Record(0), odd));
+    EXPECT_TRUE(act::NoneOf(dataframe | view::Record(0), large));
+    EXPECT_TRUE(dataframe | view::Record(0) | act::NoneOf(large));
 }
 
 /**
- * @brief NoneOf uses DataFrame Values() in physical storage order.
+ * @brief NoneOf supports const DataFrame expressions.
  * @see   lgz::act::NoneOf
  */
 TEST(AlgoAct, NoneOfDataFrame)
 {
     auto dataframe = BuildSortedFrame();
 
-    EXPECT_TRUE(act::NoneOf(dataframe.Values(), [](int const value) { return value < 0; }));
-    EXPECT_TRUE(dataframe.Values() | act::NoneOf([](int const value) { return value > 10; }));
-    EXPECT_FALSE(act::NoneOf(std::as_const(dataframe).Values(), [](int const value) { return value == 2; }));
+    EXPECT_TRUE(act::NoneOf(dataframe | view::Field(0), [](int const value) { return value < 0; }));
+    EXPECT_TRUE(dataframe | view::Field(1) | act::NoneOf([](int const value) { return value > 10; }));
+    EXPECT_FALSE(act::NoneOf(std::as_const(dataframe) | view::Field(1), [](int const value) { return value == 2; }));
 }
 
 /**
- * @brief IsSorted returns whether the projected range is sorted.
+ * @brief IsSorted returns whether the projected expression is sorted.
  * @see   lgz::act::IsSorted
  */
-TEST(AlgoAct, IsSortedRange)
+TEST(AlgoAct, IsSortedExpression)
 {
-    auto const sorted   = std::array{1, 2, 3};
-    auto const unsorted = std::array{1, 3, 2};
+    auto dataframe = BuildSortedFrame();
 
-    EXPECT_TRUE(act::IsSorted(std::span{sorted}));
-    EXPECT_FALSE(act::IsSorted(std::span{unsorted}));
-    EXPECT_TRUE(std::span{sorted} | act::IsSorted());
+    EXPECT_TRUE(act::IsSorted(dataframe | view::Record(0)));
+    EXPECT_TRUE(dataframe | view::Record(1) | act::IsSorted());
 }
 
 /**
- * @brief IsSorted uses DataFrame Values() in physical storage order.
+ * @brief IsSorted supports const DataFrame expressions.
  * @see   lgz::act::IsSorted
  */
 TEST(AlgoAct, IsSortedDataFrame)
 {
     auto dataframe = BuildSortedFrame();
 
-    EXPECT_TRUE(act::IsSorted(dataframe.Values()));
-    EXPECT_TRUE(dataframe.Values() | act::IsSorted());
-    EXPECT_TRUE(act::IsSorted(std::as_const(dataframe).Values()));
+    EXPECT_TRUE(act::IsSorted(dataframe | view::Field(0)));
+    EXPECT_TRUE(dataframe | view::Field(1) | act::IsSorted());
+    EXPECT_TRUE(act::IsSorted(std::as_const(dataframe) | view::Field(0)));
 
     dataframe[0, 1] = 0;
-    EXPECT_FALSE(act::IsSorted(dataframe.Values()));
+    EXPECT_FALSE(act::IsSorted(dataframe | view::Field(0)));
 }
