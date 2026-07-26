@@ -26,6 +26,7 @@ if(LUGIZMO_DF_BUILD_TESTING)
             algorithm/ForEachTest.cpp
             algorithm/ExpressionTest.cpp
             algorithm/ExtremaTest.cpp
+            algorithm/MaterializeTest.cpp
             algorithm/PredicatesTest.cpp
             algorithm/TransformTest.cpp
 
