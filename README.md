@@ -260,7 +260,7 @@ Terminal actions consume the selected range and return a final result.
 | `act::AnyOf`       | Returns whether any element satisfies a predicate.                                   |
 | `act::NoneOf`      | Returns whether no element satisfies a predicate.                                    |
 | `act::IsSorted`    | Returns whether the selected range is sorted.                                        |
-| `act::Materialize` | Copies a one-dimensional expression into a `std::pmr::vector<T>`.                    |
+| `act::ToVector` | Copies a one-dimensional expression into a `std::pmr::vector<T>`.                    |
 | `act::Min`         | Returns the minimum value as `std::optional<T>`. Empty ranges return `std::nullopt`. |
 | `act::Max`         | Returns the maximum value as `std::optional<T>`. Empty ranges return `std::nullopt`. |
 | `act::MinMax`      | Returns minimum and maximum values as an optional `std::ranges::min_max_result<T>`.  |
@@ -277,7 +277,7 @@ df | view::Field(0) | act::Fill(7);
 auto allPositive = df | view::Field(0) | act::AllOf([](int value) { return value > 0; });
 auto minimum     = df | view::Field(0) | act::Min();
 auto sorted      = df | view::Record(0) | act::IsSorted();
-auto values      = df | view::Field(0) | view::Transform([](int value) { return value * 2; }) | act::Materialize();
+auto values      = df | view::Field(0) | view::Transform([](int value) { return value * 2; }) | act::ToVector();
 ```
 
 Use `ViewField`, `ViewRecord`, `Values`, or `Slice` directly with standard algorithms when you want plain range

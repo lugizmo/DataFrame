@@ -1,14 +1,14 @@
-// Filename: MaterializeTest.cpp
+// Filename: ToVectorTest.cpp
 // Copyright 2026 Lukas Guz
 // Licensed under the Apache License, Version 2.0.
 // See the LICENSE file in the project root or at
 // http://www.apache.org/licenses/LICENSE-2.0 for full license information.
 
 //
-// Test the eager Materialize algorithm.
+// Test the eager ToVector algorithm.
 //
-// ✅ Materialize - Materialize(expression) / expression | Materialize()
-// ✅ Materialize - Materialize(expression, resource) / expression | Materialize(resource)
+// ✅ ToVector - ToVector(expression) / expression | ToVector()
+// ✅ ToVector - ToVector(expression, resource) / expression | ToVector(resource)
 //
 
 #include "gtest/gtest.h"
@@ -26,36 +26,36 @@ using namespace lgz;
 namespace {
 
     template<typename Range>
-    concept CanMaterialize = requires(Range range) { act::Materialize(range); };
+    concept CanToVector = requires(Range range) { act::ToVector(range); };
 
-    static_assert(!CanMaterialize<std::vector<int>>);
-    static_assert(!CanMaterialize<decltype(std::declval<DataFrame<int, int, int>&>().ViewField(0))>);
-    static_assert(CanMaterialize<decltype(std::declval<DataFrame<int, int, int>&>() | view::Field(0))>);
+    static_assert(!CanToVector<std::vector<int>>);
+    static_assert(!CanToVector<decltype(std::declval<DataFrame<int, int, int>&>().ViewField(0))>);
+    static_assert(CanToVector<decltype(std::declval<DataFrame<int, int, int>&>() | view::Field(0))>);
 
 } // namespace
 
 /**
- * @brief Materialize copies an expression into a PMR vector using direct and pipeline syntax.
- * @see   lgz::act::Materialize
+ * @brief ToVector copies an expression into a PMR vector using direct and pipeline syntax.
+ * @see   lgz::act::ToVector
  */
-TEST(AlgoAct, MaterializeExpression)
+TEST(AlgoAct, ToVectorExpression)
 {
     auto dataframe = DataFrame<int, int, int>::FromFieldsAndRecords({0, 1, 2}, {0}, {{1, 2, 3}});
 
-    auto direct = act::Materialize(dataframe | view::Record(0));
+    auto direct = act::ToVector(dataframe | view::Record(0));
     EXPECT_EQ(direct, std::pmr::vector<int>({1, 2, 3}, direct.get_allocator()));
 
     auto piped = dataframe | view::Record(0) |
                  view::Transform([](int const value) { return value * 2; }) |
-                 act::Materialize();
+                 act::ToVector();
     EXPECT_EQ(piped, std::pmr::vector<int>({2, 4, 6}, piped.get_allocator()));
 }
 
 /**
- * @brief Materialize uses the expression memory resource by default and supports explicit overrides.
- * @see   lgz::act::Materialize
+ * @brief ToVector uses the expression memory resource by default and supports explicit overrides.
+ * @see   lgz::act::ToVector
  */
-TEST(AlgoAct, MaterializeMemoryResource)
+TEST(AlgoAct, ToVectorMemoryResource)
 {
     auto sourceResource = std::pmr::monotonic_buffer_resource{};
     auto overrideResource = std::pmr::monotonic_buffer_resource{};
@@ -66,15 +66,15 @@ TEST(AlgoAct, MaterializeMemoryResource)
 
     auto expression = dataframe | view::Record(0);
 
-    auto defaultResource = act::Materialize(expression);
+    auto defaultResource = act::ToVector(expression);
     EXPECT_EQ(defaultResource.get_allocator().resource(), &sourceResource);
 
-    auto explicitPointer = act::Materialize(expression, &overrideResource);
+    auto explicitPointer = act::ToVector(expression, &overrideResource);
     EXPECT_EQ(explicitPointer.get_allocator().resource(), &overrideResource);
 
-    auto explicitReference = act::Materialize(expression, overrideResource);
+    auto explicitReference = act::ToVector(expression, overrideResource);
     EXPECT_EQ(explicitReference.get_allocator().resource(), &overrideResource);
 
-    auto piped = expression | act::Materialize(overrideResource);
+    auto piped = expression | act::ToVector(overrideResource);
     EXPECT_EQ(piped.get_allocator().resource(), &overrideResource);
 }
