@@ -251,6 +251,8 @@ continued composition.
 |----------------|---------------------------------------------------------------------------------------------|
 | `act::Fill`    | Assigns a value to each mutable element and returns a safe range for continued composition. |
 | `act::ForEach` | Applies a function to each element in range order.                                          |
+| `act::WriteField` | Writes a one-dimensional expression into a dataframe field, adding it if missing.        |
+| `act::WriteRecord` | Writes a one-dimensional expression into a dataframe record, adding it if missing.      |
 
 Terminal actions consume the selected range and return a final result.
 
@@ -260,7 +262,7 @@ Terminal actions consume the selected range and return a final result.
 | `act::AnyOf`       | Returns whether any element satisfies a predicate.                                   |
 | `act::NoneOf`      | Returns whether no element satisfies a predicate.                                    |
 | `act::IsSorted`    | Returns whether the selected range is sorted.                                        |
-| `act::ToVector` | Copies a one-dimensional expression into a `std::pmr::vector<T>`.                    |
+| `act::ToVector`   | Copies a one-dimensional expression into a `std::pmr::vector<T>`.                    |
 | `act::Min`         | Returns the minimum value as `std::optional<T>`. Empty ranges return `std::nullopt`. |
 | `act::Max`         | Returns the maximum value as `std::optional<T>`. Empty ranges return `std::nullopt`. |
 | `act::MinMax`      | Returns minimum and maximum values as an optional `std::ranges::min_max_result<T>`.  |
@@ -278,6 +280,7 @@ auto allPositive = df | view::Field(0) | act::AllOf([](int value) { return value
 auto minimum     = df | view::Field(0) | act::Min();
 auto sorted      = df | view::Record(0) | act::IsSorted();
 auto values      = df | view::Field(0) | view::Transform([](int value) { return value * 2; }) | act::ToVector();
+df | view::Field(0) | view::Transform([](int value) { return value * 2; }) | act::WriteField(df, 1);
 ```
 
 Use `ViewField`, `ViewRecord`, `Values`, or `Slice` directly with standard algorithms when you want plain range

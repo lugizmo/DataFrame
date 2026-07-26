@@ -15,5 +15,6 @@
 #include "algorithm/ToVector.h"   // IWYU pragma: export
 #include "algorithm/Predicates.h"  // IWYU pragma: export
 #include "algorithm/Transform.h"   // IWYU pragma: export
+#include "algorithm/Write.h"       // IWYU pragma: export
 
 #endif // LUGIZMO_DATAFRAME_ALGORITHMS_H

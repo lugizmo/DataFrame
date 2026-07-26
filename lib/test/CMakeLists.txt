@@ -29,6 +29,7 @@ if(LUGIZMO_DF_BUILD_TESTING)
             algorithm/ToVectorTest.cpp
             algorithm/PredicatesTest.cpp
             algorithm/TransformTest.cpp
+            algorithm/WriteTest.cpp
 
             core/DataFrameConstructTest.cpp
             core/DataFrameTorsTest.cpp
