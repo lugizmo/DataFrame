@@ -213,14 +213,15 @@ execute a full traversal.
 
 ### Lazy view algorithms
 
-| Algorithm          | Description                                                                                  |
-|--------------------|----------------------------------------------------------------------------------------------|
-| `view::Filter`     | Lazily exposes only elements that satisfy a predicate.                                       |
-| `view::Fill`       | Lazily yields a stored replacement value for every input element without changing the source. |
-| `view::Field`      | Pipe selector for `DataFrame::ViewField(...)`.                                               |
-| `view::Record`     | Pipe selector for `DataFrame::ViewRecord(...)`.                                              |
-| `view::FieldIndexed`  | Pipe selector for `DataFrame::ViewFieldIndexed(...)`.                                    |
-| `view::RecordIndexed` | Pipe selector for `DataFrame::ViewRecordIndexed(...)`.                                   |
+| Algorithm             | Description                                                                                   |
+|-----------------------|-----------------------------------------------------------------------------------------------|
+| `view::Filter`        | Lazily exposes only elements that satisfy a predicate.                                        |
+| `view::Fill`          | Lazily yields a stored replacement value for every input element without changing the source. |
+| `view::Transform`     | Lazily maps each selected element, optionally after applying a projection.                    |
+| `view::Field`         | Pipe selector for `DataFrame::ViewField(...)`.                                                |
+| `view::Record`        | Pipe selector for `DataFrame::ViewRecord(...)`.                                               |
+| `view::FieldIndexed`  | Pipe selector for `DataFrame::ViewFieldIndexed(...)`.                                         |
+| `view::RecordIndexed` | Pipe selector for `DataFrame::ViewRecordIndexed(...)`.                                        |
 
 Member view functions such as `ViewField()` and `ViewRecord()` return ordinary range-compatible view objects. Use them
 directly with the standard library when you want to stay in `std::ranges` world. Use the pipe selectors when you want to
@@ -235,6 +236,7 @@ auto stdPositives = df.ViewField(0) | std::views::filter([](int value) { return 
 
 auto positives = df | view::Field(0) | view::Filter([](int value) { return value > 0; });
 auto zeros     = df | view::Record(0) | view::Fill(0);
+auto doubled   = df | view::Field(0) | view::Transform([](int value) { return value * 2; });
 ```
 
 ### Eager action algorithms
