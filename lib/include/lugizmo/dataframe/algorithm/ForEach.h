@@ -21,9 +21,12 @@ namespace lgz::act {
      * @return Standard `std::ranges::for_each` result containing the final iterator and the moved function object.
      */
     template<typename Range, typename Function, typename Projection = std::identity>
-    requires internal::ForEachCompatible<Range, Function, Projection>
+    requires internal::DFExpressionRange<Range>
     constexpr auto ForEach(Range&& range, Function function, Projection projection = {})
     {
+        static_assert(std::indirectly_unary_invocable<Function, std::projected<std::ranges::iterator_t<Range>, Projection>>,
+                      "lgz::act::ForEach requires a function invocable with the projected dataframe expression element.");
+
         return std::ranges::for_each(std::forward<Range>(range), std::move(function), std::move(projection));
     }
 

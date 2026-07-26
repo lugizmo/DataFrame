@@ -21,9 +21,13 @@ namespace lgz::act {
      * @brief Returns whether every projected element satisfies `predicate`.
      */
     template<typename Range, typename Predicate, typename Projection = std::identity>
-    requires internal::PredicateCompatible<Range, Predicate, Projection>
+    requires internal::DFExpressionRange<Range>
     [[nodiscard]] constexpr auto AllOf(Range&& range, Predicate predicate, Projection projection = {}) -> bool
     {
+        using Expression = std::remove_cvref_t<Range>;
+        static_assert(Expression::template CanPredicate<Predicate, Projection>,
+                      "lgz::act::AllOf requires a predicate invocable with the projected dataframe expression element.");
+
         return std::ranges::all_of(std::forward<Range>(range), std::move(predicate), std::move(projection));
     }
 
@@ -31,9 +35,13 @@ namespace lgz::act {
      * @brief Returns whether any projected element satisfies `predicate`.
      */
     template<typename Range, typename Predicate, typename Projection = std::identity>
-    requires internal::PredicateCompatible<Range, Predicate, Projection>
+    requires internal::DFExpressionRange<Range>
     [[nodiscard]] constexpr auto AnyOf(Range&& range, Predicate predicate, Projection projection = {}) -> bool
     {
+        using Expression = std::remove_cvref_t<Range>;
+        static_assert(Expression::template CanPredicate<Predicate, Projection>,
+                      "lgz::act::AnyOf requires a predicate invocable with the projected dataframe expression element.");
+
         return std::ranges::any_of(std::forward<Range>(range), std::move(predicate), std::move(projection));
     }
 
@@ -41,9 +49,13 @@ namespace lgz::act {
      * @brief Returns whether no projected element satisfies `predicate`.
      */
     template<typename Range, typename Predicate, typename Projection = std::identity>
-    requires internal::PredicateCompatible<Range, Predicate, Projection>
+    requires internal::DFExpressionRange<Range>
     [[nodiscard]] constexpr auto NoneOf(Range&& range, Predicate predicate, Projection projection = {}) -> bool
     {
+        using Expression = std::remove_cvref_t<Range>;
+        static_assert(Expression::template CanPredicate<Predicate, Projection>,
+                      "lgz::act::NoneOf requires a predicate invocable with the projected dataframe expression element.");
+
         return std::ranges::none_of(std::forward<Range>(range), std::move(predicate), std::move(projection));
     }
 
@@ -51,9 +63,14 @@ namespace lgz::act {
      * @brief Returns whether the projected range is sorted according to `compare`.
      */
     template<typename Range, typename Compare = std::ranges::less, typename Projection = std::identity>
-    requires internal::SortedCompatible<Range, Compare, Projection>
+    requires internal::DFExpressionRange<Range>
     [[nodiscard]] constexpr auto IsSorted(Range&& range, Compare compare = {}, Projection projection = {}) -> bool
     {
+        using Expression = std::remove_cvref_t<Range>;
+        static_assert(Expression::IsForward, "lgz::act::IsSorted requires a forward dataframe expression.");
+        static_assert(Expression::template CanOrder<Compare, Projection>,
+                      "lgz::act::IsSorted requires an ordering compatible with the projected dataframe expression element.");
+
         return std::ranges::is_sorted(std::forward<Range>(range), std::move(compare), std::move(projection));
     }
 

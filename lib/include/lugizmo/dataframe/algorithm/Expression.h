@@ -7,6 +7,8 @@
 #ifndef LUGIZMO_DATAFRAME_ALGORITHM_EXPRESSION_H
 #define LUGIZMO_DATAFRAME_ALGORITHM_EXPRESSION_H
 
+#include <concepts>
+#include <functional>
 #include <ranges>
 #include <utility>
 
@@ -30,6 +32,24 @@ namespace lgz {
         View view;
 
     public:
+
+        using ViewType      = View;
+        using Iterator      = std::ranges::iterator_t<View>;
+        using ReferenceType = std::ranges::range_reference_t<View>;
+        using ValueType     = std::ranges::range_value_t<View>;
+
+        static constexpr bool IsMutable = std::ranges::output_range<View&, ValueType const&>;
+        static constexpr bool IsForward = std::ranges::forward_range<View>;
+        static constexpr bool IsSized   = std::ranges::sized_range<View>;
+
+        template<typename Value>
+        static constexpr bool CanAssign = std::ranges::output_range<View&, Value const&>;
+
+        template<typename Predicate, typename Projection = std::identity>
+        static constexpr bool CanPredicate = std::indirect_unary_predicate<Predicate, std::projected<Iterator, Projection>>;
+
+        template<typename Compare, typename Projection = std::identity>
+        static constexpr bool CanOrder = std::indirect_strict_weak_order<Compare, std::projected<Iterator, Projection>, std::projected<Iterator, Projection>>;
 
         // ======== CONSTRUCTION ===================================================================================================================================================
 

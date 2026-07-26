@@ -24,9 +24,12 @@ namespace lgz::act {
      *          ranges are retained according to `std::views::all` ownership rules.
      */
     template<typename Range, typename Value>
-    requires internal::FillCompatible<Range, Value>
+    requires internal::DFExpressionRange<Range>
     constexpr auto Fill(Range&& range, Value const& value)
     {
+        using Expression = std::remove_cvref_t<Range>;
+        static_assert(Expression::template CanAssign<Value>, "lgz::act::Fill requires a mutable dataframe expression that accepts the assigned value.");
+
         auto result = std::views::all(std::forward<Range>(range));
         std::ranges::fill(result, value);
         return DFExpression(std::move(result));

@@ -24,16 +24,24 @@ namespace lgz::act {
      *          the dataframe region before calling this terminal action.
      */
     template<typename Range, typename Compare = std::ranges::less, typename Projection = std::identity>
-    requires internal::ExtremaCompatible<Range, Compare, Projection>
+    requires internal::DFExpressionRange<Range>
     [[nodiscard]] constexpr auto Min(Range&& range, Compare compare = {}, Projection projection = {})
             -> std::optional<std::ranges::range_value_t<Range>>
     {
+        using Expression = std::remove_cvref_t<Range>;
+        using Value      = std::ranges::range_value_t<Range>;
+
+        static_assert(Expression::IsForward, "lgz::act::Min requires a forward dataframe expression.");
+        static_assert(Expression::template CanOrder<Compare, Projection>, "lgz::act::Min requires an ordering compatible with the projected dataframe expression element.");
+        static_assert(std::copy_constructible<Value>, "lgz::act::Min requires a copy-constructible value type.");
+        static_assert(std::constructible_from<Value, std::ranges::range_reference_t<Range>>, "lgz::act::Min requires the value type to be constructible from the expression reference.");
+
         auto first = std::ranges::begin(range);
         auto last  = std::ranges::end(range);
         if(first == last) return std::nullopt;
 
         auto const result = std::ranges::min_element(first, last, std::move(compare), std::move(projection));
-        return std::ranges::range_value_t<Range>(*result);
+        return Value(*result);
     }
 
     /**
@@ -42,16 +50,24 @@ namespace lgz::act {
      *          the dataframe region before calling this terminal action.
      */
     template<typename Range, typename Compare = std::ranges::less, typename Projection = std::identity>
-    requires internal::ExtremaCompatible<Range, Compare, Projection>
+    requires internal::DFExpressionRange<Range>
     [[nodiscard]] constexpr auto Max(Range&& range, Compare compare = {}, Projection projection = {})
             -> std::optional<std::ranges::range_value_t<Range>>
     {
+        using Expression = std::remove_cvref_t<Range>;
+        using Value      = std::ranges::range_value_t<Range>;
+
+        static_assert(Expression::IsForward, "lgz::act::Max requires a forward dataframe expression.");
+        static_assert(Expression::template CanOrder<Compare, Projection>, "lgz::act::Max requires an ordering compatible with the projected dataframe expression element.");
+        static_assert(std::copy_constructible<Value>, "lgz::act::Max requires a copy-constructible value type.");
+        static_assert(std::constructible_from<Value, std::ranges::range_reference_t<Range>>, "lgz::act::Max requires the value type to be constructible from the expression reference.");
+
         auto first = std::ranges::begin(range);
         auto last  = std::ranges::end(range);
         if(first == last) return std::nullopt;
 
         auto const result = std::ranges::max_element(first, last, std::move(compare), std::move(projection));
-        return std::ranges::range_value_t<Range>(*result);
+        return Value(*result);
     }
 
     /**
@@ -60,16 +76,23 @@ namespace lgz::act {
      *          of both selected elements in a standard `min_max_result`.
      */
     template<typename Range, typename Compare = std::ranges::less, typename Projection = std::identity>
-    requires internal::ExtremaCompatible<Range, Compare, Projection>
+    requires internal::DFExpressionRange<Range>
     [[nodiscard]] constexpr auto MinMax(Range&& range, Compare compare = {}, Projection projection = {})
             -> std::optional<std::ranges::min_max_result<std::ranges::range_value_t<Range>>>
     {
+        using Expression = std::remove_cvref_t<Range>;
+        using Value      = std::ranges::range_value_t<Range>;
+
+        static_assert(Expression::IsForward, "lgz::act::MinMax requires a forward dataframe expression.");
+        static_assert(Expression::template CanOrder<Compare, Projection>, "lgz::act::MinMax requires an ordering compatible with the projected dataframe expression element.");
+        static_assert(std::copy_constructible<Value>, "lgz::act::MinMax requires a copy-constructible value type.");
+        static_assert(std::constructible_from<Value, std::ranges::range_reference_t<Range>>, "lgz::act::MinMax requires the value type to be constructible from the expression reference.");
+
         auto first = std::ranges::begin(range);
         auto last  = std::ranges::end(range);
         if(first == last) return std::nullopt;
 
         auto const result = std::ranges::minmax_element(first, last, std::move(compare), std::move(projection));
-        using Value       = std::ranges::range_value_t<Range>;
         return std::ranges::min_max_result<Value>{Value(*result.min), Value(*result.max)};
     }
 
