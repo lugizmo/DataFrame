@@ -46,13 +46,14 @@ namespace lgz::view {
         static_assert(internal::TransformInvocable<StoredFunction, StoredProjection, Reference>,
                       "lgz::view::Transform requires a function invocable with the projected dataframe expression element.");
 
+        auto const meta = range.Meta();
         auto transformed = std::views::all(std::forward<Range>(range)) |
                            std::views::transform(
                                    [function   = StoredFunction(std::move(function)),
                                     projection = StoredProjection(std::move(projection))](auto&& element) mutable -> decltype(auto) {
                                        return std::invoke(function, std::invoke(projection, std::forward<decltype(element)>(element)));
                                    });
-        return DFExpression(std::move(transformed));
+        return DFExpression(std::move(transformed), meta);
     }
 
     namespace internal {

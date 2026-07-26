@@ -9,10 +9,22 @@
 
 #include <concepts>
 #include <functional>
+#include <memory_resource>
 #include <ranges>
 #include <utility>
 
 namespace lgz {
+
+    /**
+     * @brief Metadata carried by a Lugizmo dataframe expression.
+     * @details The memory resource pointer is non-owning. Any supplied resource
+     *          must outlive expression operations that use it, such as future
+     *          materialization actions.
+     */
+    struct DFExpressionMeta
+    {
+        std::pmr::memory_resource* memoryResource = nullptr;
+    };
 
     /**
      * @brief Lightweight Lugizmo marker for a lazy composed dataframe value expression.
@@ -20,9 +32,9 @@ namespace lgz {
      *          adaptors wrap an input range in standard range views. It is still a
      *          normal view and forwards iteration to the stored base view.
      *
-     *          The first implementation intentionally stores only the composed view.
-     *          Future kernel/fusion metadata can be added without changing the public
-     *          algorithm shape.
+     *          Metadata is intentionally small and non-owning. It gives later
+     *          materialization and kernel/fusion work one place to attach expression
+     *          properties without changing every adaptor signature.
      */
     template<typename View>
     class DFExpression : public std::ranges::view_interface<DFExpression<View>>
@@ -30,6 +42,7 @@ namespace lgz {
         static_assert(std::ranges::view<View>, "DFExpression requires a standard view type.");
 
         View view;
+        DFExpressionMeta meta;
 
     public:
 
@@ -55,12 +68,20 @@ namespace lgz {
 
         constexpr DFExpression() requires std::default_initializable<View> = default;
 
-        explicit constexpr DFExpression(View baseView) : view(std::move(baseView)) {}
+        explicit constexpr DFExpression(View baseView, DFExpressionMeta expressionMeta = {}) : view(std::move(baseView)), meta(expressionMeta) {}
 
         // ======== ACCESS =========================================================================================================================================================
 
         [[nodiscard]] constexpr auto Base() noexcept -> View& { return view; }
         [[nodiscard]] constexpr auto Base() const noexcept -> View const& { return view; }
+
+        [[nodiscard]] constexpr auto Meta() const noexcept -> DFExpressionMeta const& { return meta; }
+
+        [[nodiscard]] auto MemoryResource() const noexcept -> std::pmr::memory_resource*
+        {
+            if(meta.memoryResource != nullptr) return meta.memoryResource;
+            return std::pmr::get_default_resource();
+        }
 
         // ======== ITERATORS ======================================================================================================================================================
         // NOLINTBEGIN(readability-identifier-naming)

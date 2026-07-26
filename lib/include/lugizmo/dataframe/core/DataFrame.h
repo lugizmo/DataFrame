@@ -626,7 +626,7 @@ namespace lgz {
         template<typename Storage>
         auto operator|(this auto& self, view::Field<FldT, Storage> const& index) noexcept
         {
-            return DFExpression(self.ViewField(index.Value()));
+            return DFExpression(self.ViewField(index.Value()), DFExpressionMeta{.memoryResource = self.MemoryResource().get()});
         }
 
         /**
@@ -636,7 +636,7 @@ namespace lgz {
         template<typename Storage>
         auto operator|(this auto& self, view::Record<RecT, Storage> const& index) noexcept
         {
-            return DFExpression(self.ViewRecord(index.Value()));
+            return DFExpression(self.ViewRecord(index.Value()), DFExpressionMeta{.memoryResource = self.MemoryResource().get()});
         }
 
         /**
@@ -646,7 +646,7 @@ namespace lgz {
         template<typename Storage>
         auto operator|(this auto& self, view::FieldIndexed<FldT, Storage> const& index) noexcept
         {
-            return DFExpression(self.ViewFieldIndexed(index.Value()));
+            return DFExpression(self.ViewFieldIndexed(index.Value()), DFExpressionMeta{.memoryResource = self.MemoryResource().get()});
         }
 
         /**
@@ -656,7 +656,7 @@ namespace lgz {
         template<typename Storage>
         auto operator|(this auto& self, view::RecordIndexed<RecT, Storage> const& index) noexcept
         {
-            return DFExpression(self.ViewRecordIndexed(index.Value()));
+            return DFExpression(self.ViewRecordIndexed(index.Value()), DFExpressionMeta{.memoryResource = self.MemoryResource().get()});
         }
 
         // ======== PRINT ==========================================================================================================================================================

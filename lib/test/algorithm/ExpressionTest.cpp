@@ -17,8 +17,11 @@
 
 #include "gtest/gtest.h"
 
+#include <array>
 #include <concepts>
 #include <functional>
+#include <memory>
+#include <memory_resource>
 #include <type_traits>
 #include <utility>
 
@@ -81,4 +84,32 @@ TEST(AlgoExpression, Capabilities)
     EXPECT_TRUE(decltype(expression)::IsMutable);
     EXPECT_TRUE(decltype(expression)::IsForward);
     EXPECT_TRUE(decltype(expression)::IsSized);
+}
+
+/**
+ * @brief DFExpression carries the source dataframe memory resource through lazy adaptors.
+ * @see   lgz::DFExpressionMeta
+ */
+TEST(AlgoExpression, MemoryResource)
+{
+    auto resource  = std::make_shared<std::pmr::monotonic_buffer_resource>();
+    auto dataframe = DataFrame<int, int, int>{0, resource};
+    dataframe.AddFields(std::array{0, 1});
+    dataframe.AddRecords(std::array{0, 1});
+
+    auto expression = dataframe | view::Field(0);
+    EXPECT_EQ(expression.Meta().memoryResource, resource.get());
+    EXPECT_EQ(expression.MemoryResource(), resource.get());
+
+    auto filtered = expression | view::Filter([](int const value) { return value == 0; });
+    EXPECT_EQ(filtered.Meta().memoryResource, resource.get());
+    EXPECT_EQ(filtered.MemoryResource(), resource.get());
+
+    auto transformed = expression | view::Transform([](int const value) { return value + 1; });
+    EXPECT_EQ(transformed.Meta().memoryResource, resource.get());
+    EXPECT_EQ(transformed.MemoryResource(), resource.get());
+
+    auto filled = expression | view::Fill(4);
+    EXPECT_EQ(filled.Meta().memoryResource, resource.get());
+    EXPECT_EQ(filled.MemoryResource(), resource.get());
 }

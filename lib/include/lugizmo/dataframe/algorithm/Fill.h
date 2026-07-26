@@ -30,9 +30,10 @@ namespace lgz::act {
         using Expression = std::remove_cvref_t<Range>;
         static_assert(Expression::template CanAssign<Value>, "lgz::act::Fill requires a mutable dataframe expression that accepts the assigned value.");
 
+        auto const meta = range.Meta();
         auto result = std::views::all(std::forward<Range>(range));
         std::ranges::fill(result, value);
-        return DFExpression(std::move(result));
+        return DFExpression(std::move(result), meta);
     }
 
     namespace internal {
@@ -79,9 +80,10 @@ namespace lgz::view {
     constexpr auto Fill(Range&& range, Value&& value)
     {
         using Stored = std::decay_t<Value>;
+        auto const meta = range.Meta();
         auto filled = std::views::all(std::forward<Range>(range)) |
                       std::views::transform([stored = Stored(std::forward<Value>(value))](auto&&) -> Stored { return stored; });
-        return DFExpression(std::move(filled));
+        return DFExpression(std::move(filled), meta);
     }
 
     namespace internal {

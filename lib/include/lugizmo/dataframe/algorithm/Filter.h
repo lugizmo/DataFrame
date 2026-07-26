@@ -29,8 +29,9 @@ namespace lgz::view {
              }
     constexpr auto Filter(Range&& range, Predicate predicate)
     {
+        auto const meta = range.Meta();
         auto filtered = std::views::all(std::forward<Range>(range)) | std::views::filter(std::move(predicate));
-        return DFExpression(std::move(filtered));
+        return DFExpression(std::move(filtered), meta);
     }
 
     namespace internal {
