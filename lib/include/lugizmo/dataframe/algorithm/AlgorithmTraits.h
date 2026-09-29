@@ -19,7 +19,7 @@ namespace lgz {
 
 } // namespace lgz
 
-namespace lgz::act::internal {
+namespace lgz::internal {
 
     template<typename>
     struct IsDataFrame: std::false_type
@@ -50,6 +50,6 @@ namespace lgz::act::internal {
     template<typename Type>
     concept DFExpressionRange = IsDFExpression<std::remove_cvref_t<Type>>::value && std::ranges::input_range<Type>;
 
-} // namespace lgz::act::internal
+} // namespace lgz::internal
 
 #endif // LUGIZMO_DATAFRAME_ALGORITHM_TRAITS_H

@@ -7,29 +7,25 @@
 #ifndef LUGIZMO_DATAFRAME_ALGORITHM_FOR_EACH_H
 #define LUGIZMO_DATAFRAME_ALGORITHM_FOR_EACH_H
 
-#include <algorithm>
 #include <functional>
-#include <ranges>
-#include <utility>
 
-#include "lugizmo/dataframe/algorithm/AlgorithmTraits.h"
+#include "AlgorithmTraits.h"
 
 namespace lgz::act {
 
     /**
      * @brief  Applies `function` to each projected element in range order.
      * @return Standard `std::ranges::for_each` result containing the final iterator and the moved function object.
+     *
+     * @code{.cpp}
+     * act::ForEach(df | view::Field(0), [](auto& value) { value *= 2; });
+     * @endcode
      */
-    template<typename Range, typename Function, typename Projection = std::identity>
-    requires internal::DFExpressionRange<Range>
-    constexpr auto ForEach(Range&& range, Function function, Projection projection = {})
-    {
-        static_assert(std::indirectly_unary_invocable<Function, std::projected<std::ranges::iterator_t<Range>, Projection>>,
-                      "lgz::act::ForEach requires a function invocable with the projected dataframe expression element.");
-
-        return std::ranges::for_each(std::forward<Range>(range), std::move(function), std::move(projection));
-    }
+    template<lgz::internal::DFExpressionRange Range, typename Function, typename Projection = std::identity>
+    constexpr auto ForEach(Range&& range, Function function, Projection projection = {});
 
 } // namespace lgz::act
+
+#include "internal/algorithm/ForEach.inl"
 
 #endif // LUGIZMO_DATAFRAME_ALGORITHM_FOR_EACH_H

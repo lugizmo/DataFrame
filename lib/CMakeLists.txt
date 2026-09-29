@@ -42,6 +42,17 @@ set(LUGIZMO_DF_HEADERS
         include/lugizmo/dataframe/internal/Memory.h
 )
 
+set(LUGIZMO_DF_INLINE_FILES
+        internal/algorithm/Extrema.inl
+        internal/algorithm/Fill.inl
+        internal/algorithm/Filter.inl
+        internal/algorithm/ForEach.inl
+        internal/algorithm/Predicates.inl
+        internal/algorithm/ToVector.inl
+        internal/algorithm/Transform.inl
+        internal/algorithm/Write.inl
+)
+
 # ====== TARGET ========================================================================================================
 
 add_library(${LUGIZMO_DF_TARGET_NAME} INTERFACE)
@@ -52,6 +63,10 @@ target_sources(${LUGIZMO_DF_TARGET_NAME}
         FILE_SET HEADERS
         BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/include"
         FILES ${LUGIZMO_DF_HEADERS}
+
+        FILE_SET internal_headers TYPE HEADERS
+        BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}"
+        FILES ${LUGIZMO_DF_INLINE_FILES}
 )
 
 target_include_directories(${LUGIZMO_DF_TARGET_NAME}
@@ -81,4 +96,5 @@ install(
         TARGETS ${LUGIZMO_DF_TARGET_NAME}
         EXPORT LuDataFrameTargets
         FILE_SET HEADERS DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+        FILE_SET internal_headers DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
 )

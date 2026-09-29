@@ -29,7 +29,7 @@ TEST(AlgoView, FilterRange)
     auto const even = [](int const value) { return value % 2 == 0; };
 
     auto direct = view::Filter(dataframe | view::Record(0), even);
-    static_assert(act::internal::DFExpressionRange<decltype(direct)>);
+    static_assert(internal::DFExpressionRange<decltype(direct)>);
     EXPECT_EQ(std::ranges::distance(direct), 2);
 
     auto piped = dataframe | view::Record(0) | view::Filter(even);

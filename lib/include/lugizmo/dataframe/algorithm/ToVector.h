@@ -9,10 +9,9 @@
 
 #include <memory_resource>
 #include <ranges>
-#include <utility>
 #include <vector>
 
-#include "lugizmo/dataframe/algorithm/AlgorithmTraits.h"
+#include "AlgorithmTraits.h"
 
 namespace lgz::act {
 
@@ -21,85 +20,66 @@ namespace lgz::act {
      * @details This is the current value-expression allocation boundary. Structural
      *          DataFrame materialization will be added once expressions carry field,
      *          record, shape, and key metadata.
+     *
+     * @code{.cpp}
+     * auto direct = act::ToVector(df | view::Field(0), &resource);
+     * auto piped  = df | view::Field(0) | act::ToVector(&resource);
+     * @endcode
      */
-    template<typename Range>
-    requires internal::DFExpressionRange<Range>
-    [[nodiscard]] auto ToVector(Range&& range, std::pmr::memory_resource* const memoryResource)
-            -> std::pmr::vector<std::ranges::range_value_t<Range>>
-    {
-        auto result = std::pmr::vector<std::ranges::range_value_t<Range>>(memoryResource);
-        if constexpr (std::ranges::sized_range<Range>) result.reserve(std::ranges::size(range));
-        for(auto&& value : range) result.emplace_back(std::forward<decltype(value)>(value));
-        return result;
-    }
+    template<lgz::internal::DFExpressionRange Range>
+    [[nodiscard]] auto ToVector(Range&& range, std::pmr::memory_resource* memoryResource) -> std::pmr::vector<std::ranges::range_value_t<Range>>;
 
     /**
      * @brief Copies a one-dimensional dataframe expression using an explicit PMR resource.
+     *
+     * @code{.cpp}
+     * auto direct = act::ToVector(df | view::Field(0), resource);
+     * auto piped  = df | view::Field(0) | act::ToVector(resource);
+     * @endcode
      */
-    template<typename Range>
-    requires internal::DFExpressionRange<Range>
-    [[nodiscard]] auto ToVector(Range&& range, std::pmr::memory_resource& memoryResource)
-            -> std::pmr::vector<std::ranges::range_value_t<Range>>
-    {
-        return ToVector(std::forward<Range>(range), &memoryResource);
-    }
+    template<lgz::internal::DFExpressionRange Range>
+    [[nodiscard]] auto ToVector(Range&& range, std::pmr::memory_resource& memoryResource) -> std::pmr::vector<std::ranges::range_value_t<Range>>;
 
     /**
      * @brief Copies a one-dimensional dataframe expression using its carried memory resource.
+     *
+     * @code{.cpp}
+     * auto direct = act::ToVector(df | view::Field(0));
+     * auto piped  = df | view::Field(0) | act::ToVector();
+     * @endcode
      */
-    template<typename Range>
-    requires internal::DFExpressionRange<Range>
-    [[nodiscard]] auto ToVector(Range&& range) -> std::pmr::vector<std::ranges::range_value_t<Range>>
-    {
-        auto* const memoryResource = range.MemoryResource();
-        return ToVector(std::forward<Range>(range), memoryResource);
-    }
-
-    namespace internal {
-
-        class ToVectorClosure
-        {
-        public:
-            explicit constexpr ToVectorClosure(std::pmr::memory_resource* const memoryResource = nullptr) : memoryResource(memoryResource) {}
-
-            template<typename Input>
-            requires requires(Input&& input) { ToVector(std::forward<Input>(input)); }
-            friend auto operator|(Input&& input, ToVectorClosure const& closure)
-            {
-                if(closure.memoryResource != nullptr) return ToVector(std::forward<Input>(input), closure.memoryResource);
-                return ToVector(std::forward<Input>(input));
-            }
-
-        private:
-            std::pmr::memory_resource* memoryResource;
-        };
-
-    } // namespace internal
+    template<lgz::internal::DFExpressionRange Range>
+    [[nodiscard]] auto ToVector(Range&& range) -> std::pmr::vector<std::ranges::range_value_t<Range>>;
 
     /**
      * @brief Creates a terminal pipeline action using the expression's memory resource.
+     *
+     * @code{.cpp}
+     * auto values = df | view::Field(0) | act::ToVector();
+     * @endcode
      */
-    [[nodiscard]] constexpr auto ToVector()
-    {
-        return internal::ToVectorClosure{};
-    }
+    [[nodiscard]] constexpr auto ToVector();
+
+    /**
+     * @brief Creates a terminal pipeline action using an explicit memory-resource pointer.
+     *
+     * @code{.cpp}
+     * auto values = df | view::Field(0) | act::ToVector(&resource);
+     * @endcode
+     */
+    [[nodiscard]] constexpr auto ToVector(std::pmr::memory_resource* memoryResource);
 
     /**
      * @brief Creates a terminal pipeline action using an explicit memory resource.
+     *
+     * @code{.cpp}
+     * auto values = df | view::Field(0) | act::ToVector(resource);
+     * @endcode
      */
-    [[nodiscard]] constexpr auto ToVector(std::pmr::memory_resource* const memoryResource)
-    {
-        return internal::ToVectorClosure{memoryResource};
-    }
-
-    /**
-     * @brief Creates a terminal pipeline action using an explicit memory resource.
-     */
-    [[nodiscard]] constexpr auto ToVector(std::pmr::memory_resource& memoryResource)
-    {
-        return internal::ToVectorClosure{&memoryResource};
-    }
+    [[nodiscard]] constexpr auto ToVector(std::pmr::memory_resource& memoryResource);
 
 } // namespace lgz::act
+
+#include "internal/algorithm/ToVector.inl"
 
 #endif // LUGIZMO_DATAFRAME_ALGORITHM_TO_VECTOR_H

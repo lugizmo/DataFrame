@@ -7,116 +7,62 @@
 #ifndef LUGIZMO_DATAFRAME_ALGORITHM_FILL_H
 #define LUGIZMO_DATAFRAME_ALGORITHM_FILL_H
 
-#include <algorithm>
-#include <concepts>
-#include <ranges>
-#include <type_traits>
-#include <utility>
-
-#include "lugizmo/dataframe/algorithm/AlgorithmTraits.h"
-#include "lugizmo/dataframe/algorithm/Expression.h"
+#include "AlgorithmTraits.h"
 
 namespace lgz::act {
 
     /**
-     * @brief Fills a mutable range and returns a safe view of the filled elements.
+     * @brief   Fills a mutable range and returns a safe view of the filled elements.
      * @details Lvalue non-view ranges are referenced. Views and temporary viewable
      *          ranges are retained according to `std::views::all` ownership rules.
+     *
+     * @code{.cpp}
+     * auto direct = act::Fill(df | view::Field(0), 0);
+     * auto piped  = df | view::Field(0) | act::Fill(0);
+     * @endcode
      */
-    template<typename Range, typename Value>
-    requires internal::DFExpressionRange<Range>
-    constexpr auto Fill(Range&& range, Value const& value)
-    {
-        using Expression = std::remove_cvref_t<Range>;
-        static_assert(Expression::template CanAssign<Value>, "lgz::act::Fill requires a mutable dataframe expression that accepts the assigned value.");
-
-        auto const meta = range.Meta();
-        auto result = std::views::all(std::forward<Range>(range));
-        std::ranges::fill(result, value);
-        return DFExpression(std::move(result), meta);
-    }
-
-    namespace internal {
-
-        template<typename Value>
-        class FillClosure
-        {
-        public:
-            explicit constexpr FillClosure(Value value) : value(std::move(value)) {}
-
-            template<typename Input>
-            requires requires(Input&& input, Value const& value) { Fill(std::forward<Input>(input), value); }
-            friend constexpr auto operator|(Input&& input, FillClosure const& closure)
-            {
-                return Fill(std::forward<Input>(input), closure.value);
-            }
-
-        private:
-            Value value;
-        };
-
-    } // namespace internal
+    template<lgz::internal::DFExpressionRange Range, typename Value>
+    constexpr auto Fill(Range&& range, Value const& value);
 
     /**
      * @brief Binds a fill value for pipeline use: `range | Fill(value)`.
+     *
+     * @code{.cpp}
+     * auto filled = df | view::Field(0) | act::Fill(0);
+     * @endcode
      */
     template<typename Value>
-    constexpr auto Fill(Value&& value)
-    {
-        return internal::FillClosure<std::decay_t<Value>>(std::forward<Value>(value));
-    }
+    constexpr auto Fill(Value&& value);
 
 } // namespace lgz::act
 
 namespace lgz::view {
 
     /**
-     * @brief Creates a lazy view that yields `value` once for every input element.
+     * @brief   Creates a lazy view that yields `value` once for every input element.
      * @details The source range is neither modified nor evaluated when the view is
      *          constructed. Each dereference returns a copy of the stored value.
+     *
+     * @code{.cpp}
+     * auto direct = view::Fill(df | view::Field(0), 0);
+     * auto piped  = df | view::Field(0) | view::Fill(0);
+     * @endcode
      */
-    template<typename Range, typename Value>
-    requires act::internal::DFExpressionRange<Range> && std::ranges::viewable_range<Range> && std::copy_constructible<std::decay_t<Value>>
-    constexpr auto Fill(Range&& range, Value&& value)
-    {
-        using Stored = std::decay_t<Value>;
-        auto const meta = range.Meta();
-        auto filled = std::views::all(std::forward<Range>(range)) |
-                      std::views::transform([stored = Stored(std::forward<Value>(value))](auto&&) -> Stored { return stored; });
-        return DFExpression(std::move(filled), meta);
-    }
-
-    namespace internal {
-
-        template<typename Value>
-        class FillClosure
-        {
-        public:
-            explicit constexpr FillClosure(Value value) : value(std::move(value)) {}
-
-            template<typename Input>
-            requires requires(Input&& input, Value const& value) { Fill(std::forward<Input>(input), value); }
-            friend constexpr auto operator|(Input&& input, FillClosure const& closure)
-            {
-                return Fill(std::forward<Input>(input), closure.value);
-            }
-
-        private:
-            Value value;
-        };
-
-    } // namespace internal
+    template<lgz::internal::DFExpressionRange Range, typename Value>
+    constexpr auto Fill(Range&& range, Value&& value);
 
     /**
      * @brief Binds a value for lazy pipeline use: `range | view::Fill(value)`.
+     *
+     * @code{.cpp}
+     * auto zeros = df | view::Field(0) | view::Fill(0);
+     * @endcode
      */
     template<typename Value>
-    requires std::copy_constructible<std::decay_t<Value>>
-    constexpr auto Fill(Value&& value)
-    {
-        return internal::FillClosure<std::decay_t<Value>>(std::forward<Value>(value));
-    }
+    constexpr auto Fill(Value&& value);
 
 } // namespace lgz::view
+
+#include "internal/algorithm/Fill.inl"
 
 #endif // LUGIZMO_DATAFRAME_ALGORITHM_FILL_H

@@ -40,7 +40,7 @@ TEST(AlgoView, TransformExpression)
     auto dataframe = DataFrame<int, int, int>::FromFieldsAndRecords({0, 1, 2}, {0}, {{1, 2, 3}});
 
     auto direct = view::Transform(dataframe | view::Record(0), [](int const value) { return value * 2; });
-    static_assert(act::internal::DFExpressionRange<decltype(direct)>);
+    static_assert(internal::DFExpressionRange<decltype(direct)>);
     EXPECT_EQ((direct | act::Min()), 2);
 
     auto piped = dataframe | view::Record(0) | view::Transform([](int const value) { return value * 3; });
