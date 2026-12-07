@@ -13,6 +13,17 @@
 #include <ranges>
 #include <utility>
 
+namespace lgz::internal {
+
+    /**
+     * @brief Opt-in tag for Lugizmo dataframe expression ranges.
+     */
+    struct DFExpressionTag
+    {
+    };
+
+} // namespace lgz::internal
+
 namespace lgz {
 
     /**
@@ -46,6 +57,7 @@ namespace lgz {
 
     public:
 
+        using ExpressionTag = internal::DFExpressionTag;
         using ViewType      = View;
         using Iterator      = std::ranges::iterator_t<View>;
         using ReferenceType = std::ranges::range_reference_t<View>;

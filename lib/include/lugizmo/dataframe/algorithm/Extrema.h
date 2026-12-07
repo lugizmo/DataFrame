@@ -65,7 +65,9 @@ namespace lgz::act {
      * auto minimum = df | view::Field(0) | act::Min();
      * @endcode
      */
-    [[nodiscard]] constexpr auto Min();
+    template<typename Compare = std::ranges::less, typename Projection = std::identity>
+    requires (!std::ranges::range<std::remove_cvref_t<Compare>>)
+    [[nodiscard]] constexpr auto Min(Compare compare = {}, Projection projection = {});
 
     /**
      * @brief Creates a terminal pipeline action: `range | Max()`.
@@ -74,7 +76,9 @@ namespace lgz::act {
      * auto maximum = df | view::Field(0) | act::Max();
      * @endcode
      */
-    [[nodiscard]] constexpr auto Max();
+    template<typename Compare = std::ranges::less, typename Projection = std::identity>
+    requires (!std::ranges::range<std::remove_cvref_t<Compare>>)
+    [[nodiscard]] constexpr auto Max(Compare compare = {}, Projection projection = {});
 
     /**
      * @brief Creates a terminal pipeline action: `range | MinMax()`.
@@ -83,7 +87,9 @@ namespace lgz::act {
      * auto extrema = df | view::Field(0) | act::MinMax();
      * @endcode
      */
-    [[nodiscard]] constexpr auto MinMax();
+    template<typename Compare = std::ranges::less, typename Projection = std::identity>
+    requires (!std::ranges::range<std::remove_cvref_t<Compare>>)
+    [[nodiscard]] constexpr auto MinMax(Compare compare = {}, Projection projection = {});
 
 } // namespace lgz::act
 

@@ -105,7 +105,9 @@ namespace lgz::act {
      * auto sorted = df | view::Field(0) | act::IsSorted();
      * @endcode
      */
-    [[nodiscard]] constexpr auto IsSorted();
+    template<typename Compare = std::ranges::less, typename Projection = std::identity>
+    requires (!std::ranges::range<std::remove_cvref_t<Compare>>)
+    [[nodiscard]] constexpr auto IsSorted(Compare compare = {}, Projection projection = {});
 
 } // namespace lgz::act
 

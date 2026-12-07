@@ -25,8 +25,7 @@ FROM base AS debug
 
 RUN cmake --preset debug && \
     cmake --build --preset debug --parallel && \
-    ctest --preset debug && \
-    valgrind --error-exitcode=1 --leak-check=full --track-origins=yes build/presets/debug/lib/test/LuDataFrameTest
+    ctest --preset debug
 
 FROM base AS release
 

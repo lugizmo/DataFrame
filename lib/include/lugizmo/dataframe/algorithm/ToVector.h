@@ -19,7 +19,8 @@ namespace lgz::act {
      * @brief Copies a one-dimensional dataframe expression into a PMR vector.
      * @details This is the current value-expression allocation boundary. Structural
      *          DataFrame materialization will be added once expressions carry field,
-     *          record, shape, and key metadata.
+     *          record, shape, and key metadata. A null resource pointer inherits
+     *          the expression resource. Indexed entry copies retain reference members.
      *
      * @code{.cpp}
      * auto direct = act::ToVector(df | view::Field(0), &resource);

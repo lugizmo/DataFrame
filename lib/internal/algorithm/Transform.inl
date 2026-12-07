@@ -17,15 +17,6 @@
 
 namespace lgz::view {
 
-    namespace internal {
-
-        template<typename Function, typename Projection, typename Reference>
-        concept TransformInvocable = requires(Function& function, Projection& projection, Reference&& reference) {
-            std::invoke(function, std::invoke(projection, std::forward<Reference>(reference)));
-        };
-
-    } // namespace internal
-
     template<lgz::internal::DFExpressionRange Range, typename Function, typename Projection>
     constexpr auto Transform(Range&& range, Function function, Projection projection)
     {
@@ -33,19 +24,31 @@ namespace lgz::view {
         using StoredProjection = std::decay_t<Projection>;
         using Reference        = std::ranges::range_reference_t<Range>;
 
+        constexpr bool viewable = std::ranges::viewable_range<Range>;
+        constexpr bool invocable =
+                requires(Function& fn, Projection& project, Reference&& reference) { std::invoke(fn, std::invoke(project, std::forward<Reference>(reference))); };
+
+        static_assert(viewable, "lgz::view::Transform requires a viewable dataframe expression.");
         static_assert(std::copy_constructible<StoredFunction>, "lgz::view::Transform requires a copy-constructible function.");
         static_assert(std::copy_constructible<StoredProjection>, "lgz::view::Transform requires a copy-constructible projection.");
-        static_assert(internal::TransformInvocable<StoredFunction, StoredProjection, Reference>,
-                      "lgz::view::Transform requires a function invocable with the projected dataframe expression element.");
+        static_assert(invocable, "lgz::view::Transform requires a function invocable with the projected dataframe expression element.");
 
-        auto const meta = range.Meta();
-        auto transformed = std::views::all(std::forward<Range>(range)) |
-                           std::views::transform(
-                                   [function   = StoredFunction(std::move(function)),
-                                    projection = StoredProjection(std::move(projection))](auto&& element) mutable -> decltype(auto) {
+        if constexpr(viewable && invocable && std::copy_constructible<StoredFunction> && std::copy_constructible<StoredProjection>)
+        {
+            using Result = decltype(std::invoke(std::declval<Function&>(), std::invoke(std::declval<Projection&>(), std::declval<Reference>())));
+            static_assert(!std::is_void_v<Result>, "lgz::view::Transform requires a non-void result.");
+
+            if constexpr(!std::is_void_v<Result>)
+            {
+                auto const meta        = range.Meta();
+                auto       transformed = std::views::all(std::forward<Range>(range)) |
+                                         std::views::transform([function   = StoredFunction(std::move(function)),
+                                                                projection = StoredProjection(std::move(projection))](auto&& element) mutable -> decltype(auto) {
                                        return std::invoke(function, std::invoke(projection, std::forward<decltype(element)>(element)));
-                                   });
-        return DFExpression(std::move(transformed), meta);
+                                         });
+                return DFExpression(std::move(transformed), meta);
+            }
+        }
     }
 
     namespace internal {
@@ -72,10 +75,11 @@ namespace lgz::view {
 
     } // namespace internal
 
-    template<typename Function>
-    constexpr auto Transform(Function function)
+    template<typename Function, typename Projection>
+    requires (!std::ranges::range<std::remove_cvref_t<Function>>)
+    constexpr auto Transform(Function function, Projection projection)
     {
-        return internal::TransformClosure<std::decay_t<Function>, std::identity>(std::move(function), {});
+        return internal::TransformClosure<std::decay_t<Function>, std::decay_t<Projection>>(std::move(function), std::move(projection));
     }
 
 } // namespace lgz::view

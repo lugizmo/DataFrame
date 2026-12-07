@@ -24,6 +24,15 @@ namespace lgz::act {
     template<lgz::internal::DFExpressionRange Range, typename Function, typename Projection = std::identity>
     constexpr auto ForEach(Range&& range, Function function, Projection projection = {});
 
+    /**
+     * @brief Executes ForEach immediately and returns an expression for chaining.
+     * @details Unlike the direct call, the pipeline form discards the standard
+     *          iterator/function result. The source dataframe must remain alive.
+     */
+    template<typename Function, typename Projection = std::identity>
+    requires (!std::ranges::range<std::remove_cvref_t<Function>>)
+    constexpr auto ForEach(Function function, Projection projection = {});
+
 } // namespace lgz::act
 
 #include "internal/algorithm/ForEach.inl"

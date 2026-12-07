@@ -50,6 +50,12 @@ namespace {
     using ConstExpression   = decltype(std::declval<DataFrame<int, int, int> const&>() | view::Field(0));
     using FilterExpression  = decltype(std::declval<MutableExpression>() | view::Filter(PositivePredicate{}));
 
+    static_assert(std::same_as<MutableExpression::ExpressionTag, internal::DFExpressionTag>);
+    static_assert(internal::DFExpressionRange<MutableExpression>);
+    static_assert(internal::DFExpressionRange<ConstExpression>);
+    static_assert(internal::DFExpressionRange<FilterExpression>);
+    static_assert(!internal::DFExpressionRange<std::ranges::ref_view<std::array<int, 1>>>);
+
     static_assert(MutableExpression::IsMutable);
     static_assert(MutableExpression::IsForward);
     static_assert(MutableExpression::IsSized);

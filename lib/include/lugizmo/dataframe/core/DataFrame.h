@@ -306,8 +306,8 @@ namespace lgz {
 
         // ======== COPY, MOVE & DELETE ============================================================================================================================================
 
-        DataFrame(DataFrame const&) noexcept;
-        auto operator=(DataFrame const&) noexcept -> DataFrame&;
+        DataFrame(DataFrame const& other) noexcept;
+        auto operator=(DataFrame const& other) noexcept -> DataFrame&;
 
         DataFrame(DataFrame &&other) noexcept;
         auto operator=(DataFrame&& other) noexcept -> DataFrame&;
@@ -361,23 +361,23 @@ namespace lgz {
 
         auto SetFieldRange(std::optional<FldT> lower, std::optional<FldT> upper, T const& defaultVal = T{}) noexcept -> bool requires DFRngIndex<FldI>;
 
-        auto SetFieldRange(DFRangeIndexBounds<FldT>, T const& defaultVal = T{}) noexcept -> bool requires DFRngIndex<FldI>;
+        auto SetFieldRange(DFRangeIndexBounds<FldT> bounds, T const& defaultVal = T{}) noexcept -> bool requires DFRngIndex<FldI>;
 
         auto SetRecordRange(std::optional<RecT> lower, std::optional<RecT> upper, T const& defaultVal = T{}) noexcept -> bool requires DFRngIndex<RecI>;
 
-        auto SetRecordRange(DFRangeIndexBounds<RecT>, T const& defaultVal = T{}) noexcept -> bool requires DFRngIndex<RecI>;
+        auto SetRecordRange(DFRangeIndexBounds<RecT> bounds, T const& defaultVal = T{}) noexcept -> bool requires DFRngIndex<RecI>;
 
         auto SetRecordRange(std::optional<RecT> lower, std::optional<RecT> upper, std::span<T const> records) noexcept -> bool requires DFRngIndex<RecI>;
 
-        auto SetRecordRange(DFRangeIndexBounds<RecT>, std::span<T const> records) noexcept -> bool requires DFRngIndex<RecI>;
+        auto SetRecordRange(DFRangeIndexBounds<RecT> bounds, std::span<T const> records) noexcept -> bool requires DFRngIndex<RecI>;
 
         auto SetRecordRange(std::optional<RecT> lower, std::optional<RecT> upper, IterableOfIterable auto const& records) noexcept -> bool requires DFRngIndex<RecI>;
 
-        auto SetRecordRange(DFRangeIndexBounds<RecT>, IterableOfIterable auto const& records) noexcept -> bool requires DFRngIndex<RecI>;
+        auto SetRecordRange(DFRangeIndexBounds<RecT> bounds, IterableOfIterable auto const& records) noexcept -> bool requires DFRngIndex<RecI>;
 
         auto SetRecordRange(std::optional<RecT> lower, std::optional<RecT> upper, std::initializer_list<std::initializer_list<T>> records) noexcept -> bool requires DFRngIndex<RecI>;
 
-        auto SetRecordRange(DFRangeIndexBounds<RecT>, std::initializer_list<std::initializer_list<T>> records) noexcept -> bool requires DFRngIndex<RecI>;
+        auto SetRecordRange(DFRangeIndexBounds<RecT> bounds, std::initializer_list<std::initializer_list<T>> records) noexcept -> bool requires DFRngIndex<RecI>;
 
         // ======== CHECKS =========================================================================================================================================================
 
@@ -1616,14 +1616,14 @@ namespace lgz {
         }
         else
         {
-            auto& fldIndex = self.fldIndex;
+            auto& fieldIndex = self.fldIndex;
             if constexpr (meta::IsConstThis<decltype(self)>())
             {
-                return RecordView::RecordView(static_cast<ConstDataMatrix>(self.recsData), &fldIndex, *pos, fldIndex.LowerBoundPosition(), fldIndex.UpperBoundPosition());
+                return RecordView::RecordView(static_cast<ConstDataMatrix>(self.recsData), &fieldIndex, *pos, fieldIndex.LowerBoundPosition(), fieldIndex.UpperBoundPosition());
             }
             else
             {
-                return RecordView::RecordView(self.recsData, &fldIndex, *pos, fldIndex.LowerBoundPosition(), fldIndex.UpperBoundPosition());
+                return RecordView::RecordView(self.recsData, &fieldIndex, *pos, fieldIndex.LowerBoundPosition(), fieldIndex.UpperBoundPosition());
             }
         }
     }

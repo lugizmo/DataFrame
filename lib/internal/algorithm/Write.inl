@@ -19,50 +19,72 @@ namespace lgz::act {
     template<lgz::internal::DFExpressionRange Range, typename Target, typename Field>
     auto WriteField(Range&& range, Target& target, Field const& field) -> Target&
     {
-        auto values = ToVector(std::forward<Range>(range));
-        LUGIZMO_ASSERT(values.size() == target.RecordSize(), "act::WriteField requires expression size to match target RecordSize().");
+        constexpr bool writable = requires(Target& destination, Field const& key, std::span<std::ranges::range_value_t<Range>> values) {
+            destination.RecordSize();
+            { destination.HasField(key) } -> std::convertible_to<bool>;
+            { destination.AssignFieldValues(key, values) } -> std::same_as<bool>;
+        };
 
-        if(!target.HasField(field))
+        static_assert(writable, "lgz::act::WriteField requires a mutable target accepting the expression values and key.");
+
+        if constexpr(writable)
         {
-            if constexpr(requires { target.AddField(field); })
-            {
-                [[maybe_unused]] auto const added = target.AddField(field);
-                LUGIZMO_ASSERT_TRACE(added, "act::WriteField expected AddField to add a missing target field.");
-            }
-            else
-            {
-                LUGIZMO_ASSERT(false, "act::WriteField can add missing fields only when the target dataframe supports AddField().");
-                return target;
-            }
-        }
+            auto values = ToVector(std::forward<Range>(range));
+            LUGIZMO_ASSERT(values.size() == target.RecordSize(), "act::WriteField requires expression size to match target RecordSize().");
 
-        [[maybe_unused]] auto const assigned = target.AssignFieldValues(field, std::span(values));
-        LUGIZMO_ASSERT_TRACE(assigned, "act::WriteField expected AssignFieldValues to succeed after validating the target.");
+            if(!target.HasField(field))
+            {
+                if constexpr(requires { target.AddField(field); })
+                {
+                    [[maybe_unused]] auto const added = target.AddField(field);
+                    LUGIZMO_ASSERT_TRACE(added, "act::WriteField expected AddField to add a missing target field.");
+                }
+                else
+                {
+                    LUGIZMO_ASSERT(false, "act::WriteField can add missing fields only when the target dataframe supports AddField().");
+                    return target;
+                }
+            }
+
+            [[maybe_unused]] auto const assigned = target.AssignFieldValues(field, std::span(values));
+            LUGIZMO_ASSERT_TRACE(assigned, "act::WriteField expected AssignFieldValues to succeed after validating the target.");
+        }
         return target;
     }
 
     template<lgz::internal::DFExpressionRange Range, typename Target, typename Record>
     auto WriteRecord(Range&& range, Target& target, Record const& record) -> Target&
     {
-        auto values = ToVector(std::forward<Range>(range));
-        LUGIZMO_ASSERT(values.size() == target.FieldSize(), "act::WriteRecord requires expression size to match target FieldSize().");
+        constexpr bool writable = requires(Target& destination, Record const& key, std::span<std::ranges::range_value_t<Range>> values) {
+            destination.FieldSize();
+            { destination.HasRecord(key) } -> std::convertible_to<bool>;
+            { destination.AssignRecordValues(key, values) } -> std::same_as<bool>;
+        };
 
-        if(!target.HasRecord(record))
+        static_assert(writable, "lgz::act::WriteRecord requires a mutable target accepting the expression values and key.");
+
+        if constexpr(writable)
         {
-            if constexpr(requires { target.AddRecord(record); })
-            {
-                [[maybe_unused]] auto const added = target.AddRecord(record);
-                LUGIZMO_ASSERT_TRACE(added, "act::WriteRecord expected AddRecord to add a missing target record.");
-            }
-            else
-            {
-                LUGIZMO_ASSERT(false, "act::WriteRecord can add missing records only when the target dataframe supports AddRecord().");
-                return target;
-            }
-        }
+            auto values = ToVector(std::forward<Range>(range));
+            LUGIZMO_ASSERT(values.size() == target.FieldSize(), "act::WriteRecord requires expression size to match target FieldSize().");
 
-        [[maybe_unused]] auto const assigned = target.AssignRecordValues(record, std::span(values));
-        LUGIZMO_ASSERT_TRACE(assigned, "act::WriteRecord expected AssignRecordValues to succeed after validating the target.");
+            if(!target.HasRecord(record))
+            {
+                if constexpr(requires { target.AddRecord(record); })
+                {
+                    [[maybe_unused]] auto const added = target.AddRecord(record);
+                    LUGIZMO_ASSERT_TRACE(added, "act::WriteRecord expected AddRecord to add a missing target record.");
+                }
+                else
+                {
+                    LUGIZMO_ASSERT(false, "act::WriteRecord can add missing records only when the target dataframe supports AddRecord().");
+                    return target;
+                }
+            }
+
+            [[maybe_unused]] auto const assigned = target.AssignRecordValues(record, std::span(values));
+            LUGIZMO_ASSERT_TRACE(assigned, "act::WriteRecord expected AssignRecordValues to succeed after validating the target.");
+        }
         return target;
     }
 

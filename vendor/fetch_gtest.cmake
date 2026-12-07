@@ -67,3 +67,11 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(googletest)
+
+# Keep a source-built GoogleTest consistent with the test executable. In
+# particular, mixing libc++ hardening/ASan settings across vector instantiations
+# can cause ODR violations during test registration, before main() runs.
+target_compile_features(gtest PRIVATE cxx_std_${LUGIZMO_DF_CXX_STANDARD})
+target_compile_options(gtest PRIVATE "$<FILTER:$<TARGET_PROPERTY:${LUGIZMO_DF_BUILD_OPTIONS_TARGET},INTERFACE_COMPILE_OPTIONS>,EXCLUDE,^-W>")
+target_compile_definitions(gtest PRIVATE "$<TARGET_PROPERTY:${LUGIZMO_DF_BUILD_OPTIONS_TARGET},INTERFACE_COMPILE_DEFINITIONS>")
+target_link_options(gtest INTERFACE "$<TARGET_PROPERTY:${LUGIZMO_DF_BUILD_OPTIONS_TARGET},INTERFACE_LINK_OPTIONS>")

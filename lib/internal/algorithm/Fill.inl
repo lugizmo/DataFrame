@@ -20,13 +20,19 @@ namespace lgz::act {
     template<lgz::internal::DFExpressionRange Range, typename Value>
     constexpr auto Fill(Range&& range, Value const& value)
     {
-        using Expression = std::remove_cvref_t<Range>;
-        static_assert(Expression::template CanAssign<Value>, "lgz::act::Fill requires a mutable dataframe expression that accepts the assigned value.");
+        constexpr bool viewable   = std::ranges::viewable_range<Range>;
+        constexpr bool assignable = std::ranges::output_range<Range, Value const&>;
+        static_assert(viewable, "lgz::act::Fill requires a viewable dataframe expression.");
+        static_assert(assignable, "lgz::act::Fill requires a mutable dataframe expression that accepts the assigned value.");
 
-        auto const meta   = range.Meta();
-        auto       result = std::views::all(std::forward<Range>(range));
-        std::ranges::fill(result, value);
-        return DFExpression(std::move(result), meta);
+        if constexpr(viewable && assignable)
+        {
+            auto const meta   = range.Meta();
+            auto       result = std::views::all(std::forward<Range>(range));
+
+            std::ranges::fill(result, value);
+            return DFExpression(std::move(result), meta);
+        }
     }
 
     namespace internal {

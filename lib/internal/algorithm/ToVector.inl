@@ -15,13 +15,26 @@
 namespace lgz::act {
 
     template<lgz::internal::DFExpressionRange Range>
-    [[nodiscard]] auto ToVector(Range&& range, std::pmr::memory_resource* const memoryResource)
-            -> std::pmr::vector<std::ranges::range_value_t<Range>>
+    [[nodiscard]] auto ToVector(Range&& range, std::pmr::memory_resource* const memoryResource) -> std::pmr::vector<std::ranges::range_value_t<Range>>
     {
-        auto result = std::pmr::vector<std::ranges::range_value_t<Range>>(memoryResource);
-        if constexpr(std::ranges::sized_range<Range>) result.reserve(std::ranges::size(range));
-        for(auto&& value : range) result.emplace_back(std::forward<decltype(value)>(value));
-        return result;
+        using Value = std::ranges::range_value_t<Range>;
+
+        constexpr bool movable       = std::move_constructible<Value>;
+        constexpr bool constructible = std::constructible_from<Value, std::ranges::range_reference_t<Range>>;
+
+        static_assert(movable, "lgz::act::ToVector requires a move-constructible value type.");
+        static_assert(constructible, "lgz::act::ToVector requires the value type to be constructible from the expression reference.");
+
+        if constexpr(movable && constructible)
+        {
+            auto* const resource = memoryResource != nullptr ? memoryResource : range.MemoryResource();
+            auto        result   = std::pmr::vector<Value>(resource);
+
+            if constexpr(std::ranges::sized_range<Range>) result.reserve(std::ranges::size(range));
+
+            for(auto&& value : range) result.emplace_back(std::forward<decltype(value)>(value));
+            return result;
+        }
     }
 
     template<lgz::internal::DFExpressionRange Range>

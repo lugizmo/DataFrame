@@ -32,23 +32,15 @@ namespace lgz::internal {
     };
 
     template<typename Type>
-    inline constexpr bool IsDataFrameV = IsDataFrame<std::remove_cvref_t<Type>>::value;
+    concept NotDataFrame = !IsDataFrame<std::remove_cvref_t<Type>>::value;
 
     template<typename Type>
-    concept NotDataFrame = !IsDataFrameV<Type>;
-
-    template<typename>
-    struct IsDFExpression: std::false_type
-    {
+    concept DFExpressionRange = std::ranges::view<std::remove_cvref_t<Type>> && std::ranges::input_range<Type> && requires(std::remove_reference_t<Type> const& expression) {
+        typename std::remove_cvref_t<Type>::ExpressionTag;
+        requires std::same_as<typename std::remove_cvref_t<Type>::ExpressionTag, DFExpressionTag>;
+        { expression.Meta() } -> std::same_as<DFExpressionMeta const&>;
+        { expression.MemoryResource() } -> std::same_as<std::pmr::memory_resource*>;
     };
-
-    template<typename View>
-    struct IsDFExpression<DFExpression<View>>: std::true_type
-    {
-    };
-
-    template<typename Type>
-    concept DFExpressionRange = IsDFExpression<std::remove_cvref_t<Type>>::value && std::ranges::input_range<Type>;
 
 } // namespace lgz::internal
 

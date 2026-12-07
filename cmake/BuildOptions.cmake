@@ -163,14 +163,23 @@ function(lugizmo_df_prepare_build_options)
     # ====== SANITIZERS ================================================================================================
 
     if(LUGIZMO_DF_ENABLE_SANITIZERS)
-        check_cxx_compiler_flag("-fsanitize=address" HAS_FSANITIZE_ADDRESS)
-        if(HAS_FSANITIZE_ADDRESS)
-            _lugizmo_df_add_flag_if_supported(LUGIZMO_DF_LOCAL_CXX_FLAGS "-fsanitize-address-use-after-scope")
-        endif()
-
-        foreach(FLAG -fsanitize=address -fsanitize=undefined)
-            _lugizmo_df_add_flag_if_supported(LUGIZMO_DF_LOCAL_CXX_FLAGS "${FLAG}")
-            _lugizmo_df_add_flag_if_supported(LUGIZMO_DF_LOCAL_LINK_FLAGS "${FLAG}")
+        include(CheckCXXSourceCompiles)
+        include(CMakePushCheckState)
+        foreach(SANITIZER IN ITEMS address undefined)
+            # Sanitizer instrumentation needs its runtime at link time too.
+            # A compile-flag-only probe can incorrectly report ASan unsupported.
+            cmake_push_check_state(RESET)
+            set(CMAKE_REQUIRED_FLAGS "-fsanitize=${SANITIZER}")
+            set(CMAKE_REQUIRED_LINK_OPTIONS "-fsanitize=${SANITIZER}")
+            check_cxx_source_compiles("int main() { return 0; }" "LUGIZMO_DF_HAS_SANITIZER_${SANITIZER}")
+            if(LUGIZMO_DF_HAS_SANITIZER_${SANITIZER})
+                list(APPEND LUGIZMO_DF_LOCAL_CXX_FLAGS "-fsanitize=${SANITIZER}")
+                list(APPEND LUGIZMO_DF_LOCAL_LINK_FLAGS "-fsanitize=${SANITIZER}")
+                if(SANITIZER STREQUAL "address")
+                    _lugizmo_df_add_flag_if_supported(LUGIZMO_DF_LOCAL_CXX_FLAGS "-fsanitize-address-use-after-scope")
+                endif()
+            endif()
+            cmake_pop_check_state()
         endforeach()
     endif()
 

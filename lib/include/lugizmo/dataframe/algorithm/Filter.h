@@ -15,6 +15,9 @@ namespace lgz::view {
      * @brief   Creates a lazy filtered view over a viewable range.
      * @details This overload filters range elements. Structural DataFrame filtering
      *          is a separate operation because it must select fields or records.
+     * @pre Modifying an element through the filtered view must leave that
+     *      element satisfying the predicate.
+     * @warning Structural changes to the source invalidate the expression.
      *
      * @code{.cpp}
      * auto positive = [](auto const value) { return value > 0; };
@@ -27,6 +30,8 @@ namespace lgz::view {
 
     /**
      * @brief Binds a predicate for pipeline use: `range | Filter(predicate)`.
+     * @details The resulting view has the same mutation and invalidation
+     *          requirements as the direct Filter overload.
      *
      * @code{.cpp}
      * auto positive = [](auto const value) { return value > 0; };

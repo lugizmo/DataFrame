@@ -15,7 +15,10 @@ namespace lgz::act {
      * @brief Evaluates a one-dimensional expression and writes it into a dataframe field.
      * @details If the field does not exist and the dataframe supports single-field
      *          insertion, the field is added before assignment. The expression length
-     *          must match the dataframe record count.
+     *          must match the dataframe record count (asserted precondition).
+     *          Staging completes before any target mutation, including when source
+     *          and target alias. Staging uses the expression memory resource.
+     * @return Target dataframe by reference; structural insertion invalidates views.
      *
      * @code{.cpp}
      * act::WriteField(df | view::Field(0), target, 1);
@@ -29,7 +32,10 @@ namespace lgz::act {
      * @brief Evaluates a one-dimensional expression and writes it into a dataframe record.
      * @details If the record does not exist and the dataframe supports single-record
      *          insertion, the record is added before assignment. The expression length
-     *          must match the dataframe field count.
+     *          must match the dataframe field count (asserted precondition).
+     *          Staging completes before any target mutation, including when source
+     *          and target alias. Staging uses the expression memory resource.
+     * @return Target dataframe by reference; structural insertion invalidates views.
      *
      * @code{.cpp}
      * act::WriteRecord(df | view::Record(0), target, 1);

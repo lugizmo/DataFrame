@@ -23,23 +23,23 @@ RUN apt-get update && \
 
 RUN wget https://apt.llvm.org/llvm.sh && \
     chmod +x llvm.sh && \
-    ./llvm.sh 19 all && \
+    ./llvm.sh 21 all && \
     rm -f llvm.sh
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-        clang-19 \
-        clang-tidy-19 \
-        clang-tools-19 \
+        clang-21 \
+        clang-tidy-21 \
+        clang-tools-21 \
         cppcheck \
-        libc++-19-dev \
-        libc++abi-19-dev \
-        lld-19 && \
+        libc++-21-dev \
+        libc++abi-21-dev \
+        lld-21 && \
     rm -rf /var/lib/apt/lists/*
 
-ENV CC="clang-19"
-ENV CXX="clang++-19"
-ENV LD="ld.lld-19"
+ENV CC="clang-21"
+ENV CXX="clang++-21"
+ENV LD="ld.lld-21"
 ENV CXXFLAGS="-stdlib=libc++"
 ENV LDFLAGS="-stdlib=libc++"
 
@@ -55,8 +55,7 @@ RUN cmake --preset debug
 RUN cmake --build --preset debug --parallel
 RUN ctest --preset debug
 
-# run valgrind tests
-RUN valgrind --error-exitcode=1 --leak-check=full --track-origins=yes build/presets/debug/lib/test/LuDataFrameTest
+# ASan/UBSan run in Debug; Valgrind runs separately on Release below.
 
 # run clang-tidy tests with a focused checkset to keep Docker logs usable
 # TODO after refactoring the code activate and check again
@@ -81,8 +80,8 @@ RUN valgrind --error-exitcode=1 --leak-check=full --track-origins=yes build/pres
 # ======= RELEASE BUILD CHECKS =========================================================================================
 FROM base AS release
 
-# build and run tests (with sanitizers)
-RUN cmake --preset release
+# qualify the CPU library API; optional benchmark programs have a separate scope.
+RUN cmake --preset release -DLUGIZMO_DF_BUILD_BENCHMARKS=OFF
 RUN cmake --build --preset release --parallel
 RUN ctest --preset release
 

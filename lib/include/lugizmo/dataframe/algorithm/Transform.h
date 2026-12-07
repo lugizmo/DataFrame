@@ -29,14 +29,15 @@ namespace lgz::view {
     constexpr auto Transform(Range&& range, Function function, Projection projection = {});
 
     /**
-     * @brief Binds a transform function for pipeline use: `range | Transform(function)`.
+     * @brief Binds a transform function and optional projection for pipeline use.
      *
      * @code{.cpp}
      * auto transformed = df | view::Field(0) | view::Transform([](auto const value) { return value * 2; });
      * @endcode
      */
-    template<typename Function>
-    constexpr auto Transform(Function function);
+    template<typename Function, typename Projection = std::identity>
+    requires (!std::ranges::range<std::remove_cvref_t<Function>>)
+    constexpr auto Transform(Function function, Projection projection = {});
 
 } // namespace lgz::view
 
